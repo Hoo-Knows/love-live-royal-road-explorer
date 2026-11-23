@@ -1,0 +1,985 @@
+{
+  "schemaVersion": "2.0.0",
+  "songId": "929",
+  "durationSeconds": 281.202042,
+  "segments": [
+    {
+      "index": 0,
+      "startSeconds": 0.0,
+      "endSeconds": 3.5526530612244898,
+      "label": "N"
+    },
+    {
+      "index": 1,
+      "startSeconds": 3.5526530612244898,
+      "endSeconds": 9.520181405895691,
+      "label": "F:maj"
+    },
+    {
+      "index": 2,
+      "startSeconds": 9.520181405895691,
+      "endSeconds": 13.02639455782313,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 3,
+      "startSeconds": 13.02639455782313,
+      "endSeconds": 15.09297052154195,
+      "label": "D:min"
+    },
+    {
+      "index": 4,
+      "startSeconds": 15.09297052154195,
+      "endSeconds": 16.62548752834467,
+      "label": "F:maj/5"
+    },
+    {
+      "index": 5,
+      "startSeconds": 16.62548752834467,
+      "endSeconds": 18.274104308390022,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 6,
+      "startSeconds": 18.274104308390022,
+      "endSeconds": 20.154920634920636,
+      "label": "C:7"
+    },
+    {
+      "index": 7,
+      "startSeconds": 20.154920634920636,
+      "endSeconds": 23.75401360544218,
+      "label": "F:maj"
+    },
+    {
+      "index": 8,
+      "startSeconds": 23.75401360544218,
+      "endSeconds": 25.541950113378686,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 9,
+      "startSeconds": 25.541950113378686,
+      "endSeconds": 26.424308390022677,
+      "label": "F:maj/5"
+    },
+    {
+      "index": 10,
+      "startSeconds": 26.424308390022677,
+      "endSeconds": 27.23700680272109,
+      "label": "C#:dim"
+    },
+    {
+      "index": 11,
+      "startSeconds": 27.23700680272109,
+      "endSeconds": 29.024943310657598,
+      "label": "D:min"
+    },
+    {
+      "index": 12,
+      "startSeconds": 29.024943310657598,
+      "endSeconds": 30.859319727891158,
+      "label": "F:maj"
+    },
+    {
+      "index": 13,
+      "startSeconds": 30.859319727891158,
+      "endSeconds": 34.4584126984127,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 14,
+      "startSeconds": 34.4584126984127,
+      "endSeconds": 36.1534693877551,
+      "label": "C:sus4"
+    },
+    {
+      "index": 15,
+      "startSeconds": 36.1534693877551,
+      "endSeconds": 40.333061224489796,
+      "label": "C:maj"
+    },
+    {
+      "index": 16,
+      "startSeconds": 40.333061224489796,
+      "endSeconds": 45.00027210884354,
+      "label": "F:maj"
+    },
+    {
+      "index": 17,
+      "startSeconds": 45.00027210884354,
+      "endSeconds": 46.34702947845805,
+      "label": "D:min"
+    },
+    {
+      "index": 18,
+      "startSeconds": 46.34702947845805,
+      "endSeconds": 47.71700680272109,
+      "label": "C:maj"
+    },
+    {
+      "index": 19,
+      "startSeconds": 47.71700680272109,
+      "endSeconds": 48.576145124716554,
+      "label": "F:maj/5"
+    },
+    {
+      "index": 20,
+      "startSeconds": 48.576145124716554,
+      "endSeconds": 50.36408163265306,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 21,
+      "startSeconds": 50.36408163265306,
+      "endSeconds": 52.17523809523809,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 22,
+      "startSeconds": 52.17523809523809,
+      "endSeconds": 59.2108843537415,
+      "label": "F:maj"
+    },
+    {
+      "index": 23,
+      "startSeconds": 59.2108843537415,
+      "endSeconds": 61.02204081632653,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 24,
+      "startSeconds": 61.02204081632653,
+      "endSeconds": 62.531337868480726,
+      "label": "F:maj/3"
+    },
+    {
+      "index": 25,
+      "startSeconds": 62.531337868480726,
+      "endSeconds": 63.715555555555554,
+      "label": "G:min"
+    },
+    {
+      "index": 26,
+      "startSeconds": 63.715555555555554,
+      "endSeconds": 64.66757369614513,
+      "label": "F:maj/5"
+    },
+    {
+      "index": 27,
+      "startSeconds": 64.66757369614513,
+      "endSeconds": 66.38585034013606,
+      "label": "F:maj"
+    },
+    {
+      "index": 28,
+      "startSeconds": 66.38585034013606,
+      "endSeconds": 68.12734693877552,
+      "label": "B:hdim7"
+    },
+    {
+      "index": 29,
+      "startSeconds": 68.12734693877552,
+      "endSeconds": 69.91528344671202,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 30,
+      "startSeconds": 69.91528344671202,
+      "endSeconds": 71.68,
+      "label": "F:maj/3"
+    },
+    {
+      "index": 31,
+      "startSeconds": 71.68,
+      "endSeconds": 73.46793650793651,
+      "label": "D:min7"
+    },
+    {
+      "index": 32,
+      "startSeconds": 73.46793650793651,
+      "endSeconds": 75.3255328798186,
+      "label": "G:min7"
+    },
+    {
+      "index": 33,
+      "startSeconds": 75.3255328798186,
+      "endSeconds": 77.06702947845805,
+      "label": "F:maj/3"
+    },
+    {
+      "index": 34,
+      "startSeconds": 77.06702947845805,
+      "endSeconds": 78.34412698412699,
+      "label": "D:min"
+    },
+    {
+      "index": 35,
+      "startSeconds": 78.34412698412699,
+      "endSeconds": 80.5035827664399,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 36,
+      "startSeconds": 80.5035827664399,
+      "endSeconds": 82.24507936507936,
+      "label": "C:maj"
+    },
+    {
+      "index": 37,
+      "startSeconds": 82.24507936507936,
+      "endSeconds": 83.8704761904762,
+      "label": "C:7"
+    },
+    {
+      "index": 38,
+      "startSeconds": 83.8704761904762,
+      "endSeconds": 85.91383219954649,
+      "label": "C:maj"
+    },
+    {
+      "index": 39,
+      "startSeconds": 85.91383219954649,
+      "endSeconds": 87.701768707483,
+      "label": "F:maj"
+    },
+    {
+      "index": 40,
+      "startSeconds": 87.701768707483,
+      "endSeconds": 89.46648526077098,
+      "label": "C:maj/3"
+    },
+    {
+      "index": 41,
+      "startSeconds": 89.46648526077098,
+      "endSeconds": 91.23120181405896,
+      "label": "D:min7"
+    },
+    {
+      "index": 42,
+      "startSeconds": 91.23120181405896,
+      "endSeconds": 93.01913832199547,
+      "label": "C:maj"
+    },
+    {
+      "index": 43,
+      "startSeconds": 93.01913832199547,
+      "endSeconds": 94.8302947845805,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 44,
+      "startSeconds": 94.8302947845805,
+      "endSeconds": 95.68943310657596,
+      "label": "A:min7"
+    },
+    {
+      "index": 45,
+      "startSeconds": 95.68943310657596,
+      "endSeconds": 96.54857142857144,
+      "label": "D:min"
+    },
+    {
+      "index": 46,
+      "startSeconds": 96.54857142857144,
+      "endSeconds": 98.1275283446712,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 47,
+      "startSeconds": 98.1275283446712,
+      "endSeconds": 100.14766439909297,
+      "label": "C:maj"
+    },
+    {
+      "index": 48,
+      "startSeconds": 100.14766439909297,
+      "endSeconds": 101.88916099773243,
+      "label": "F:maj"
+    },
+    {
+      "index": 49,
+      "startSeconds": 101.88916099773243,
+      "endSeconds": 102.95727891156463,
+      "label": "C:maj/3"
+    },
+    {
+      "index": 50,
+      "startSeconds": 102.95727891156463,
+      "endSeconds": 103.65387755102041,
+      "label": "C#:dim"
+    },
+    {
+      "index": 51,
+      "startSeconds": 103.65387755102041,
+      "endSeconds": 105.44181405895692,
+      "label": "D:min7"
+    },
+    {
+      "index": 52,
+      "startSeconds": 105.44181405895692,
+      "endSeconds": 107.22975056689343,
+      "label": "C:min7"
+    },
+    {
+      "index": 53,
+      "startSeconds": 107.22975056689343,
+      "endSeconds": 108.11210884353741,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 54,
+      "startSeconds": 108.11210884353741,
+      "endSeconds": 109.90004535147392,
+      "label": "C:maj"
+    },
+    {
+      "index": 55,
+      "startSeconds": 109.90004535147392,
+      "endSeconds": 110.80562358276644,
+      "label": "D:7"
+    },
+    {
+      "index": 56,
+      "startSeconds": 110.80562358276644,
+      "endSeconds": 112.70965986394557,
+      "label": "G:min7"
+    },
+    {
+      "index": 57,
+      "startSeconds": 112.70965986394557,
+      "endSeconds": 114.31183673469388,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 58,
+      "startSeconds": 114.31183673469388,
+      "endSeconds": 115.05487528344672,
+      "label": "D:min7"
+    },
+    {
+      "index": 59,
+      "startSeconds": 115.05487528344672,
+      "endSeconds": 115.65859410430839,
+      "label": "C:maj/3"
+    },
+    {
+      "index": 60,
+      "startSeconds": 115.65859410430839,
+      "endSeconds": 117.07501133786849,
+      "label": "F:maj"
+    },
+    {
+      "index": 61,
+      "startSeconds": 117.07501133786849,
+      "endSeconds": 118.81650793650793,
+      "label": "Bb:7"
+    },
+    {
+      "index": 62,
+      "startSeconds": 118.81650793650793,
+      "endSeconds": 119.7685260770975,
+      "label": "C:sus4"
+    },
+    {
+      "index": 63,
+      "startSeconds": 119.7685260770975,
+      "endSeconds": 120.62766439909298,
+      "label": "C:maj"
+    },
+    {
+      "index": 64,
+      "startSeconds": 120.62766439909298,
+      "endSeconds": 127.6865306122449,
+      "label": "F:maj"
+    },
+    {
+      "index": 65,
+      "startSeconds": 127.6865306122449,
+      "endSeconds": 128.61532879818594,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 66,
+      "startSeconds": 128.61532879818594,
+      "endSeconds": 130.84444444444443,
+      "label": "C:maj"
+    },
+    {
+      "index": 67,
+      "startSeconds": 130.84444444444443,
+      "endSeconds": 132.16798185941045,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 68,
+      "startSeconds": 132.16798185941045,
+      "endSeconds": 133.3986394557823,
+      "label": "C:maj"
+    },
+    {
+      "index": 69,
+      "startSeconds": 133.3986394557823,
+      "endSeconds": 135.9528344671202,
+      "label": "F:maj"
+    },
+    {
+      "index": 70,
+      "startSeconds": 135.9528344671202,
+      "endSeconds": 136.46367346938777,
+      "label": "B:dim"
+    },
+    {
+      "index": 71,
+      "startSeconds": 136.46367346938777,
+      "endSeconds": 138.50702947845807,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 72,
+      "startSeconds": 138.50702947845807,
+      "endSeconds": 141.8507029478458,
+      "label": "A:min7"
+    },
+    {
+      "index": 73,
+      "startSeconds": 141.8507029478458,
+      "endSeconds": 143.7082993197279,
+      "label": "G:min7"
+    },
+    {
+      "index": 74,
+      "startSeconds": 143.7082993197279,
+      "endSeconds": 145.44979591836736,
+      "label": "A:min7"
+    },
+    {
+      "index": 75,
+      "startSeconds": 145.44979591836736,
+      "endSeconds": 149.02566893424037,
+      "label": "B:hdim7"
+    },
+    {
+      "index": 76,
+      "startSeconds": 149.02566893424037,
+      "endSeconds": 150.53496598639455,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 77,
+      "startSeconds": 150.53496598639455,
+      "endSeconds": 152.5318820861678,
+      "label": "C:7"
+    },
+    {
+      "index": 78,
+      "startSeconds": 152.5318820861678,
+      "endSeconds": 154.36625850340135,
+      "label": "F:maj"
+    },
+    {
+      "index": 79,
+      "startSeconds": 154.36625850340135,
+      "endSeconds": 156.13097505668935,
+      "label": "C:maj/3"
+    },
+    {
+      "index": 80,
+      "startSeconds": 156.13097505668935,
+      "endSeconds": 157.89569160997732,
+      "label": "D:min7"
+    },
+    {
+      "index": 81,
+      "startSeconds": 157.89569160997732,
+      "endSeconds": 159.68362811791383,
+      "label": "C:7"
+    },
+    {
+      "index": 82,
+      "startSeconds": 159.68362811791383,
+      "endSeconds": 161.51800453514738,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 83,
+      "startSeconds": 161.51800453514738,
+      "endSeconds": 162.35392290249433,
+      "label": "F:maj/3"
+    },
+    {
+      "index": 84,
+      "startSeconds": 162.35392290249433,
+      "endSeconds": 163.2130612244898,
+      "label": "D:min"
+    },
+    {
+      "index": 85,
+      "startSeconds": 163.2130612244898,
+      "endSeconds": 164.93133786848074,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 86,
+      "startSeconds": 164.93133786848074,
+      "endSeconds": 166.7657142857143,
+      "label": "C:maj"
+    },
+    {
+      "index": 87,
+      "startSeconds": 166.7657142857143,
+      "endSeconds": 168.5536507936508,
+      "label": "F:maj"
+    },
+    {
+      "index": 88,
+      "startSeconds": 168.5536507936508,
+      "endSeconds": 169.5288888888889,
+      "label": "C:maj/3"
+    },
+    {
+      "index": 89,
+      "startSeconds": 169.5288888888889,
+      "endSeconds": 170.31836734693877,
+      "label": "C#:dim"
+    },
+    {
+      "index": 90,
+      "startSeconds": 170.31836734693877,
+      "endSeconds": 172.12952380952382,
+      "label": "D:min7"
+    },
+    {
+      "index": 91,
+      "startSeconds": 172.12952380952382,
+      "endSeconds": 173.91746031746032,
+      "label": "C:min"
+    },
+    {
+      "index": 92,
+      "startSeconds": 173.91746031746032,
+      "endSeconds": 174.79981859410432,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 93,
+      "startSeconds": 174.79981859410432,
+      "endSeconds": 176.5645351473923,
+      "label": "C:maj"
+    },
+    {
+      "index": 94,
+      "startSeconds": 176.5645351473923,
+      "endSeconds": 177.4468934240363,
+      "label": "D:7"
+    },
+    {
+      "index": 95,
+      "startSeconds": 177.4468934240363,
+      "endSeconds": 179.2348299319728,
+      "label": "G:min7"
+    },
+    {
+      "index": 96,
+      "startSeconds": 179.2348299319728,
+      "endSeconds": 180.1171882086168,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 97,
+      "startSeconds": 180.1171882086168,
+      "endSeconds": 181.88190476190476,
+      "label": "C:maj"
+    },
+    {
+      "index": 98,
+      "startSeconds": 181.88190476190476,
+      "endSeconds": 182.39274376417234,
+      "label": "D:min7"
+    },
+    {
+      "index": 99,
+      "startSeconds": 182.39274376417234,
+      "endSeconds": 182.83392290249432,
+      "label": "C:7"
+    },
+    {
+      "index": 100,
+      "startSeconds": 182.83392290249432,
+      "endSeconds": 185.43455782312927,
+      "label": "Bb:maj7"
+    },
+    {
+      "index": 101,
+      "startSeconds": 185.43455782312927,
+      "endSeconds": 185.94539682539684,
+      "label": "F:min"
+    },
+    {
+      "index": 102,
+      "startSeconds": 185.94539682539684,
+      "endSeconds": 186.40979591836734,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 103,
+      "startSeconds": 186.40979591836734,
+      "endSeconds": 188.1512925170068,
+      "label": "C#:maj7"
+    },
+    {
+      "index": 104,
+      "startSeconds": 188.1512925170068,
+      "endSeconds": 189.86956916099774,
+      "label": "C:sus4"
+    },
+    {
+      "index": 105,
+      "startSeconds": 189.86956916099774,
+      "endSeconds": 191.75038548752835,
+      "label": "C:maj"
+    },
+    {
+      "index": 106,
+      "startSeconds": 191.75038548752835,
+      "endSeconds": 193.42222222222222,
+      "label": "D:sus4"
+    },
+    {
+      "index": 107,
+      "startSeconds": 193.42222222222222,
+      "endSeconds": 195.25659863945577,
+      "label": "D:maj"
+    },
+    {
+      "index": 108,
+      "startSeconds": 195.25659863945577,
+      "endSeconds": 196.99809523809523,
+      "label": "C#:maj"
+    },
+    {
+      "index": 109,
+      "startSeconds": 196.99809523809523,
+      "endSeconds": 197.95011337868482,
+      "label": "C:min"
+    },
+    {
+      "index": 110,
+      "startSeconds": 197.95011337868482,
+      "endSeconds": 198.78603174603174,
+      "label": "F:min"
+    },
+    {
+      "index": 111,
+      "startSeconds": 198.78603174603174,
+      "endSeconds": 199.64517006802723,
+      "label": "Bb:min"
+    },
+    {
+      "index": 112,
+      "startSeconds": 199.64517006802723,
+      "endSeconds": 200.55074829931974,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 113,
+      "startSeconds": 200.55074829931974,
+      "endSeconds": 201.68852607709752,
+      "label": "Ab:maj"
+    },
+    {
+      "index": 114,
+      "startSeconds": 201.68852607709752,
+      "endSeconds": 202.3154648526077,
+      "label": "A:dim"
+    },
+    {
+      "index": 115,
+      "startSeconds": 202.3154648526077,
+      "endSeconds": 204.1034013605442,
+      "label": "Bb:min"
+    },
+    {
+      "index": 116,
+      "startSeconds": 204.1034013605442,
+      "endSeconds": 205.0786394557823,
+      "label": "C:min7"
+    },
+    {
+      "index": 117,
+      "startSeconds": 205.0786394557823,
+      "endSeconds": 205.91455782312926,
+      "label": "F:min"
+    },
+    {
+      "index": 118,
+      "startSeconds": 205.91455782312926,
+      "endSeconds": 206.9362358276644,
+      "label": "Bb:min"
+    },
+    {
+      "index": 119,
+      "startSeconds": 206.9362358276644,
+      "endSeconds": 207.67927437641723,
+      "label": "C:min"
+    },
+    {
+      "index": 120,
+      "startSeconds": 207.67927437641723,
+      "endSeconds": 208.51519274376417,
+      "label": "C#:maj"
+    },
+    {
+      "index": 121,
+      "startSeconds": 208.51519274376417,
+      "endSeconds": 211.53378684807257,
+      "label": "C:maj"
+    },
+    {
+      "index": 122,
+      "startSeconds": 211.53378684807257,
+      "endSeconds": 212.92698412698414,
+      "label": "N"
+    },
+    {
+      "index": 123,
+      "startSeconds": 212.92698412698414,
+      "endSeconds": 215.62049886621315,
+      "label": "D:maj"
+    },
+    {
+      "index": 124,
+      "startSeconds": 215.62049886621315,
+      "endSeconds": 216.59573696145125,
+      "label": "E:min"
+    },
+    {
+      "index": 125,
+      "startSeconds": 216.59573696145125,
+      "endSeconds": 218.38367346938776,
+      "label": "D:maj"
+    },
+    {
+      "index": 126,
+      "startSeconds": 218.38367346938776,
+      "endSeconds": 220.14839002267576,
+      "label": "A:maj"
+    },
+    {
+      "index": 127,
+      "startSeconds": 220.14839002267576,
+      "endSeconds": 221.91310657596372,
+      "label": "G:maj7"
+    },
+    {
+      "index": 128,
+      "startSeconds": 221.91310657596372,
+      "endSeconds": 222.79546485260772,
+      "label": "D:maj/3"
+    },
+    {
+      "index": 129,
+      "startSeconds": 222.79546485260772,
+      "endSeconds": 223.70104308390023,
+      "label": "B:min7"
+    },
+    {
+      "index": 130,
+      "startSeconds": 223.70104308390023,
+      "endSeconds": 225.4425396825397,
+      "label": "E:min7"
+    },
+    {
+      "index": 131,
+      "startSeconds": 225.4425396825397,
+      "endSeconds": 227.25369614512474,
+      "label": "A:7"
+    },
+    {
+      "index": 132,
+      "startSeconds": 227.25369614512474,
+      "endSeconds": 228.78621315192746,
+      "label": "Bb:maj"
+    },
+    {
+      "index": 133,
+      "startSeconds": 228.78621315192746,
+      "endSeconds": 230.75990929705216,
+      "label": "Bb:min"
+    },
+    {
+      "index": 134,
+      "startSeconds": 230.75990929705216,
+      "endSeconds": 232.59428571428572,
+      "label": "F#:maj"
+    },
+    {
+      "index": 135,
+      "startSeconds": 232.59428571428572,
+      "endSeconds": 233.49986394557823,
+      "label": "C#:maj/3"
+    },
+    {
+      "index": 136,
+      "startSeconds": 233.49986394557823,
+      "endSeconds": 234.31256235827664,
+      "label": "D:dim"
+    },
+    {
+      "index": 137,
+      "startSeconds": 234.31256235827664,
+      "endSeconds": 235.82185941043085,
+      "label": "Eb:min7"
+    },
+    {
+      "index": 138,
+      "startSeconds": 235.82185941043085,
+      "endSeconds": 236.10049886621314,
+      "label": "D:7"
+    },
+    {
+      "index": 139,
+      "startSeconds": 236.10049886621314,
+      "endSeconds": 236.98285714285714,
+      "label": "C#:min7"
+    },
+    {
+      "index": 140,
+      "startSeconds": 236.98285714285714,
+      "endSeconds": 237.9116553287982,
+      "label": "F#:7"
+    },
+    {
+      "index": 141,
+      "startSeconds": 237.9116553287982,
+      "endSeconds": 239.65315192743765,
+      "label": "B:maj"
+    },
+    {
+      "index": 142,
+      "startSeconds": 239.65315192743765,
+      "endSeconds": 240.55873015873016,
+      "label": "Bb:min"
+    },
+    {
+      "index": 143,
+      "startSeconds": 240.55873015873016,
+      "endSeconds": 241.44108843537416,
+      "label": "Eb:maj"
+    },
+    {
+      "index": 144,
+      "startSeconds": 241.44108843537416,
+      "endSeconds": 244.11138321995466,
+      "label": "Ab:min"
+    },
+    {
+      "index": 145,
+      "startSeconds": 244.11138321995466,
+      "endSeconds": 245.08662131519276,
+      "label": "C#:maj"
+    },
+    {
+      "index": 146,
+      "startSeconds": 245.08662131519276,
+      "endSeconds": 246.82811791383222,
+      "label": "F#:maj"
+    },
+    {
+      "index": 147,
+      "startSeconds": 246.82811791383222,
+      "endSeconds": 248.61605442176872,
+      "label": "F#:maj/3"
+    },
+    {
+      "index": 148,
+      "startSeconds": 248.61605442176872,
+      "endSeconds": 250.35755102040818,
+      "label": "B:maj"
+    },
+    {
+      "index": 149,
+      "startSeconds": 250.35755102040818,
+      "endSeconds": 252.12226757369615,
+      "label": "F#:maj/5"
+    },
+    {
+      "index": 150,
+      "startSeconds": 252.12226757369615,
+      "endSeconds": 253.97986394557824,
+      "label": "Eb:min7"
+    },
+    {
+      "index": 151,
+      "startSeconds": 253.97986394557824,
+      "endSeconds": 255.69814058956916,
+      "label": "F#:maj/3"
+    },
+    {
+      "index": 152,
+      "startSeconds": 255.69814058956916,
+      "endSeconds": 257.5325170068027,
+      "label": "B:maj"
+    },
+    {
+      "index": 153,
+      "startSeconds": 257.5325170068027,
+      "endSeconds": 259.25079365079364,
+      "label": "F#:maj/5"
+    },
+    {
+      "index": 154,
+      "startSeconds": 259.25079365079364,
+      "endSeconds": 261.59600907029477,
+      "label": "Eb:min"
+    },
+    {
+      "index": 155,
+      "startSeconds": 261.59600907029477,
+      "endSeconds": 262.87310657596373,
+      "label": "F#:maj/3"
+    },
+    {
+      "index": 156,
+      "startSeconds": 262.87310657596373,
+      "endSeconds": 264.49850340136055,
+      "label": "B:maj"
+    },
+    {
+      "index": 157,
+      "startSeconds": 264.49850340136055,
+      "endSeconds": 265.54340136054424,
+      "label": "F#:maj/5"
+    },
+    {
+      "index": 158,
+      "startSeconds": 265.54340136054424,
+      "endSeconds": 266.54185941043085,
+      "label": "C#:maj"
+    },
+    {
+      "index": 159,
+      "startSeconds": 266.54185941043085,
+      "endSeconds": 269.0960544217687,
+      "label": "Eb:min"
+    },
+    {
+      "index": 160,
+      "startSeconds": 269.0960544217687,
+      "endSeconds": 270.88399092970525,
+      "label": "F#:maj"
+    },
+    {
+      "index": 161,
+      "startSeconds": 270.88399092970525,
+      "endSeconds": 272.50938775510207,
+      "label": "B:maj"
+    },
+    {
+      "index": 162,
+      "startSeconds": 272.50938775510207,
+      "endSeconds": 281.202042,
+      "label": "N"
+    }
+  ]
+}

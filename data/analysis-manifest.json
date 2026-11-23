@@ -1,6 +1,6 @@
 {
   "schemaVersion": "3.0.0",
-  "sourceSnapshot": "1500a2c01ec78d5b0b3627ecd8cb39846b9410c4588c6e29d1df46406bdbdb20",
+  "sourceSnapshot": "28b7eb1f9b9c441494694c0b4e7489573c3285e6568ba7adda4a06b43d5d0798",
   "analysis": {
     "module": "chord_recognition_module",
     "revision": "264676532dbd38cd536be4bbf8ba5a82c6d45013",
@@ -6427,10 +6427,10 @@
       "error": null
     },
     "929": {
-      "status": "unavailable",
-      "audioUrl": null,
-      "audioSha256": null,
-      "analysisVersion": null,
+      "status": "analyzed",
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/4/4f/01._Songbirds.ogg/revision/latest?cb=20261118055502",
+      "audioSha256": "af9c294f538e1657953d563120d277d5207c5bb1d230233e29c2270fb1dfeda5",
+      "analysisVersion": "264676532dbd38cd536be4bbf8ba5a82c6d45013:royal-road-1.0.0",
       "error": null
     },
     "930": {
@@ -6441,24 +6441,24 @@
       "error": null
     },
     "931": {
-      "status": "unavailable",
-      "audioUrl": null,
-      "audioSha256": null,
-      "analysisVersion": null,
+      "status": "analyzed",
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/4/4c/02._Target01.ogg/revision/latest?cb=20261118055511",
+      "audioSha256": "151f1607d6c6e923401b0eb9cf1ca5e0584900e04279fd0817029c1aeebf15b7",
+      "analysisVersion": "264676532dbd38cd536be4bbf8ba5a82c6d45013:royal-road-1.0.0",
       "error": null
     },
     "932": {
-      "status": "unavailable",
-      "audioUrl": null,
-      "audioSha256": null,
-      "analysisVersion": null,
+      "status": "analyzed",
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/0/0e/03._Gimme_Gimme_Nonstop.ogg/revision/latest?cb=20261118055520",
+      "audioSha256": "0eb952791de8444f44ebac7eb019570d4b52678209ebced97a7230ba045fd09c",
+      "analysisVersion": "264676532dbd38cd536be4bbf8ba5a82c6d45013:royal-road-1.0.0",
       "error": null
     },
     "933": {
-      "status": "unavailable",
-      "audioUrl": null,
-      "audioSha256": null,
-      "analysisVersion": null,
+      "status": "analyzed",
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/8/8d/04._Senro_no_Saki_mo_Kyou_no_Sora.ogg/revision/latest?cb=20261118055530",
+      "audioSha256": "a6acab4cc7862ee9c81980d1bf7d63ae5e9c2b4a8c1e37ff831130abb5208e87",
+      "analysisVersion": "264676532dbd38cd536be4bbf8ba5a82c6d45013:royal-road-1.0.0",
       "error": null
     }
   }

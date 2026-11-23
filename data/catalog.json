@@ -12,11 +12,11 @@
     }
   ],
   "metrics": {
-    "matchingSongCount": 403,
-    "totalOccurrenceCount": 1619,
-    "analyzedSongCount": 903,
+    "matchingSongCount": 404,
+    "totalOccurrenceCount": 1621,
+    "analyzedSongCount": 907,
     "catalogSongCount": 922,
-    "unavailableSongCount": 19,
+    "unavailableSongCount": 15,
     "failedSongCount": 0
   },
   "songs": [
@@ -58190,9 +58190,11 @@
         "蓮ノ空女学院スクールアイドルクラブ",
         "蓮ノ空女学院スクールアイドルクラブ",
         "蓮ノ空女学院スクールアイドルクラブ",
+        "蓮ノ空女学院スクールアイドルクラブ",
         "蓮ノ空女学院スクールアイドルクラブ"
       ],
       "artistAliases": [
+        "Hasunosora Girls' High School Idol Club",
         "Hasunosora Girls' High School Idol Club",
         "Hasunosora Girls' High School Idol Club",
         "Hasunosora Girls' High School Idol Club",
@@ -98008,11 +98010,11 @@
           "aliases": []
         }
       ],
-      "audioUrl": null,
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/4/4f/01._Songbirds.ogg/revision/latest?cb=20261118055502",
       "releaseDate": "2026-11-18",
-      "status": "unavailable",
-      "durationSeconds": null,
-      "error": "No wiki audio URL was present in the source snapshot.",
+      "status": "analyzed",
+      "durationSeconds": 281.202042,
+      "error": null,
       "occurrenceCount": 0,
       "occurrences": []
     },
@@ -98091,11 +98093,11 @@
           "aliases": []
         }
       ],
-      "audioUrl": null,
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/4/4c/02._Target01.ogg/revision/latest?cb=20261118055511",
       "releaseDate": "2026-11-18",
-      "status": "unavailable",
-      "durationSeconds": null,
-      "error": "No wiki audio URL was present in the source snapshot.",
+      "status": "analyzed",
+      "durationSeconds": 200.933333,
+      "error": null,
       "occurrenceCount": 0,
       "occurrences": []
     },
@@ -98135,11 +98137,11 @@
           "aliases": []
         }
       ],
-      "audioUrl": null,
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/0/0e/03._Gimme_Gimme_Nonstop.ogg/revision/latest?cb=20261118055520",
       "releaseDate": "2026-11-18",
-      "status": "unavailable",
-      "durationSeconds": null,
-      "error": "No wiki audio URL was present in the source snapshot.",
+      "status": "analyzed",
+      "durationSeconds": 213.468917,
+      "error": null,
       "occurrenceCount": 0,
       "occurrences": []
     },
@@ -98179,13 +98181,92 @@
           "aliases": []
         }
       ],
-      "audioUrl": null,
+      "audioUrl": "https://static.wikia.nocookie.net/love-live/images/8/8d/04._Senro_no_Saki_mo_Kyou_no_Sora.ogg/revision/latest?cb=20261118055530",
       "releaseDate": "2026-11-18",
-      "status": "unavailable",
-      "durationSeconds": null,
-      "error": "No wiki audio URL was present in the source snapshot.",
-      "occurrenceCount": 0,
-      "occurrences": []
+      "status": "analyzed",
+      "durationSeconds": 246.522917,
+      "error": null,
+      "occurrenceCount": 2,
+      "occurrences": [
+        {
+          "id": "rr-933-9938ecb2ce31cc03",
+          "exactStartSeconds": 52.17523809523809,
+          "exactEndSeconds": 59.55918367346939,
+          "playbackStartSeconds": 51.67523809523809,
+          "playbackEndSeconds": 60.05918367346939,
+          "chordLabels": [
+            "Ab:maj",
+            "Bb:maj",
+            "G:min7",
+            "C:min7"
+          ],
+          "chordBounds": [
+            {
+              "startSeconds": 52.17523809523809,
+              "endSeconds": 54.12571428571429
+            },
+            {
+              "startSeconds": 54.12571428571429,
+              "endSeconds": 55.472471655328796
+            },
+            {
+              "startSeconds": 55.472471655328796,
+              "endSeconds": 57.817687074829934
+            },
+            {
+              "startSeconds": 57.817687074829934,
+              "endSeconds": 59.55918367346939
+            }
+          ],
+          "patternIds": [
+            "iv-v-iii-vi"
+          ],
+          "romanNumeralAnalyses": [
+            "IV → V → iii7 → vi7"
+          ],
+          "passingChordIndex": null,
+          "provenance": "automatic"
+        },
+        {
+          "id": "rr-933-5fa66c89fa3410c5",
+          "exactStartSeconds": 125.96825396825398,
+          "exactEndSeconds": 133.4682993197279,
+          "playbackStartSeconds": 125.46825396825398,
+          "playbackEndSeconds": 133.9682993197279,
+          "chordLabels": [
+            "Ab:maj",
+            "Bb:maj",
+            "G:min",
+            "C:min7"
+          ],
+          "chordBounds": [
+            {
+              "startSeconds": 125.96825396825398,
+              "endSeconds": 127.84907029478458
+            },
+            {
+              "startSeconds": 127.84907029478458,
+              "endSeconds": 129.66022675736963
+            },
+            {
+              "startSeconds": 129.66022675736963,
+              "endSeconds": 131.58748299319728
+            },
+            {
+              "startSeconds": 131.58748299319728,
+              "endSeconds": 133.4682993197279
+            }
+          ],
+          "patternIds": [
+            "iv-v-iii-vi"
+          ],
+          "romanNumeralAnalyses": [
+            "IV → V → iii → vi7"
+          ],
+          "passingChordIndex": null,
+          "provenance": "automatic"
+        }
+      ]
     }
   ]
 }
