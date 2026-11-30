@@ -15,8 +15,8 @@
     "matchingSongCount": 404,
     "totalOccurrenceCount": 1621,
     "analyzedSongCount": 907,
-    "catalogSongCount": 922,
-    "unavailableSongCount": 15,
+    "catalogSongCount": 923,
+    "unavailableSongCount": 16,
     "failedSongCount": 0
   },
   "songs": [
@@ -92523,7 +92523,7 @@
         }
       ],
       "audioUrl": null,
-      "releaseDate": null,
+      "releaseDate": "2026-12-23",
       "status": "unavailable",
       "durationSeconds": null,
       "error": "No wiki audio URL was present in the source snapshot.",
@@ -98267,6 +98267,42 @@
           "provenance": "automatic"
         }
       ]
+    },
+    {
+      "id": "934",
+      "titles": {
+        "ja": "ジューク・イン・ザ・ボックス！",
+        "en": "Juke In The Box!",
+        "phonetic": "じゅーくいんざぼっくす"
+      },
+      "artistNames": [
+        "みらくらぱーく！"
+      ],
+      "artistAliases": [
+        "Mira-Cra Park!"
+      ],
+      "seriesNames": [
+        "蓮ノ空女学院スクールアイドルクラブ"
+      ],
+      "seriesAliases": [
+        "Hasunosora Girls' High School Idol Club"
+      ],
+      "creators": [
+        {
+          "id": "332",
+          "name": "Kijibato",
+          "aliases": [
+            "Kijibato（Dream Monster）"
+          ]
+        }
+      ],
+      "audioUrl": null,
+      "releaseDate": "2026-12-23",
+      "status": "unavailable",
+      "durationSeconds": null,
+      "error": "No wiki audio URL was present in the source snapshot.",
+      "occurrenceCount": 0,
+      "occurrences": []
     }
   ]
 }

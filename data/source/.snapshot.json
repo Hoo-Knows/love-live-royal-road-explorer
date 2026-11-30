@@ -5,11 +5,11 @@
     "enrichment": "https://love-live.fandom.com/api.php"
   },
   "collection": {
-    "startedAt": "2026-11-23T06:54:15.010954Z",
-    "finishedAt": "2026-11-23T06:55:03.826862Z"
+    "startedAt": "2026-11-30T07:28:10.975607Z",
+    "finishedAt": "2026-11-30T07:28:59.803833Z"
   },
   "files": {
-    "song-info.json": "6ace5e5ec10aa9f58f5fb674cf91fe9376ca9cf0ba0648c7e3aa331308018bc4",
+    "song-info.json": "b9208684da228b29bc6eeda4a727aceb9c47a938b512ba68a45aed7c25905545",
     "artists-info.json": "83f698f43cb0bc362bbd95e50c48340308e5b13ab030562a226c68e8d94cd516",
     "series-info.json": "4b86da1c6116059a0d6704dbeace385e833feae746570766777f01ecb8d7afd9"
   },
@@ -36597,7 +36597,7 @@
         "page": {
           "id": 117280,
           "title": "Hello Megu Sanka",
-          "revision": 277879
+          "revision": 286087
         },
         "performerMatch": true,
         "candidates": [],
@@ -38691,6 +38691,19 @@
           "sha1": "9911f655fca93ded14c5540ebf76d0f7576a06da",
           "url": "https://static.wikia.nocookie.net/love-live/images/8/8d/04._Senro_no_Saki_mo_Kyou_no_Sora.ogg/revision/latest?cb=20261118055530"
         }
+      },
+      "934": {
+        "identity": "4158e7691269d0ebdc1e4f86c067448cb591cb1cd9cba1c74c528d3f17fe2d47",
+        "status": "missing",
+        "page": {
+          "id": 121171,
+          "title": "Juke In The Box!",
+          "revision": 286078
+        },
+        "performerMatch": true,
+        "candidates": [],
+        "reason": "no_audio",
+        "recordings": []
       }
     },
     "artists": {
@@ -42046,5 +42059,5 @@
       }
     }
   },
-  "snapshotId": "28b7eb1f9b9c441494694c0b4e7489573c3285e6568ba7adda4a06b43d5d0798"
+  "snapshotId": "b0866bef5d96a9b580e65c3a76a3f89c9d5c14a37f224e9e359e724dc108504f"
 }
