@@ -13,8 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Private catalog imports, local caches, and audio
-/data/
+# Local data files other than the public catalog export, caches, and audio
+/data/*
+!/data/catalog.json
 .cache/
 *.part
 *.ogg

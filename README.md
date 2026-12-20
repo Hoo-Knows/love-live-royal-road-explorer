@@ -4,18 +4,18 @@ Search Love Live songs in English or Japanese, compare artists, series and compo
 
 ## Local development
 
-Use Node.js 24 with npm. A fresh checkout runs with a small labeled sample catalog. No credentials are needed for development or tests.
+Use Node.js 24 with npm. The public `data/catalog.json` export is included in the repository, so anyone can clone, run, test and build Explorer with no credentials or private repository access.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Run `npm run lint`, `npm run typecheck` and `npm test` to check your changes.
+Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` to check your changes.
 
-## Production catalog
+## Refreshing the catalog
 
-An authorized maintainer can import the single public export from an existing private checkout outside Explorer. From the Explorer root, set `DATA_ROOT` to that checkout’s absolute path and run the producer’s build profile.
+An authorized maintainer can refresh `data/catalog.json` from a local checkout of the private data producer outside Explorer. From the Explorer root, set `DATA_ROOT` to that checkout’s absolute path and run the producer’s build profile.
 
 ```sh
 node "$DATA_ROOT/scripts/consume-explorer.mjs" --target "$PWD" --profile build
@@ -23,25 +23,24 @@ npm run build
 npm run preview
 ```
 
-The imported `data/catalog.json` is ignored by Git. Restart the dev server after importing it. The build validates schema version 4.2.0, public fields, recording URLs, playback bounds and totals. Missing or invalid data stops the production build. Corrections and analysis belong upstream.
+Restart the dev server after updating `data/catalog.json`. Only `data/catalog.json` is tracked in Git; all other files under `data/` remain ignored. The build validates schema version 4.2.0, public fields, recording URLs, playback bounds and totals. Missing or invalid data stops the production build. Corrections and analysis belong upstream.
 
-**All catalog fields bundled into the site are public.** Keep the producer private and publish only information intended for listeners. Never put access tokens, repository identifiers or other private files in the project or in `VITE_*` variables.
+**All fields in `data/catalog.json` are public.** Keep the producer private and publish only information intended for listeners. Never put access tokens, repository identifiers or other private files in the project or in `VITE_*` variables.
 
 ## GitHub Pages
 
 1. In Explorer, open **Settings → Pages** and select **GitHub Actions** as the source.
 2. Under **Settings → Environments**, create an environment named `catalog`. Restrict deployment branches to the `main` branch. Protect changes to that branch and its workflows.
 3. Add the two **environment secrets** below. Keep the token scoped to the private data repository, with only **Contents** read access and the automatic metadata permission. Rotate it before expiry.
-4. Run **Actions → Deploy to GitHub Pages → Run workflow** on `main` for the initial deployment.
+4. In the private data repository, ensure `CONSUMER_DISPATCH_TOKEN` has **Contents: Read and write** access on Explorer so completed data updates dispatch `love-live-data-updated` directly.
 
 | Secret | Value |
 | --- | --- |
 | `CATALOG_REPOSITORY` | Private repository in `owner/repository` form, without a URL or `.git` suffix |
 | `CATALOG_READ_TOKEN` | [Fine-grained personal access token](https://docs.github.com/en/rest/repos/contents#get-repository-content) limited to that repository |
 
-The [workflow](.github/workflows/deploy-pages.yml) runs on pushes to `main`, manual dispatch on `main` and Mondays at 08:17 and 18:17 UTC. It downloads only `data/catalog.json` from the producer’s `main` branch. Only that step receives the two secrets. After checks pass, a separate job deploys the contents of `dist/` to the `github-pages` environment using GitHub’s built-in permissions.
-
-The two schedules are independent of the producer. The evening run picks up updates published after the morning build. If the producer publishes after both runs, manually deploy again. A failed download or build leaves the previous site in place. For a 404, verify the repository name, token access and catalog path without printing the secrets.
+- [Deploy to GitHub Pages](.github/workflows/deploy-pages.yml) runs on pushes to `main` and manual dispatch. It builds directly from the committed `data/catalog.json` without needing any producer secrets, then deploys `dist/` to the `github-pages` environment.
+- [Sync catalog data](.github/workflows/sync-catalog.yml) runs when the private producer dispatches `love-live-data-updated` after a data update (or via manual dispatch on `main`). It downloads only `data/catalog.json` from the producer using the `catalog` environment secrets. If `data/catalog.json` changed, it runs lint, tests and the production build, commits and pushes the updated `data/catalog.json` to `main`, and deploys `dist/` to GitHub Pages. A failed download, check or build leaves `main` and the live site unchanged.
 
 ## Attribution
 

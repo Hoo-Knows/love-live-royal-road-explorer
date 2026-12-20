@@ -11,18 +11,18 @@ This file is the repository’s product contract and working guide. Read it befo
 
 ## Development and catalog imports
 
-Use Node 24 and install locked packages with `npm ci`. Start local development with `npm run dev`. A checkout without a catalog uses the labeled sample shared with the tests. Development and tests must work without GitHub access.
+Use Node 24 and install locked packages with `npm ci`. Start local development with `npm run dev` and build with `npm run build`. The committed public `data/catalog.json` export lets anyone clone, run, test and build Explorer without access to the private producer. If `data/catalog.json` is absent in an isolated checkout or test, `npm run dev` falls back to the labeled sample shared with the tests while `npm run build` refuses to publish it.
 
-For a production build, use an authorized checkout of the producer outside Explorer. Set `DATA_ROOT` to its absolute path and run the build profile from the Explorer root.
+To refresh `data/catalog.json` locally from an authorized checkout of the producer outside Explorer, set `DATA_ROOT` to its absolute path and run the build profile from the Explorer root.
 
 ```sh
 node "$DATA_ROOT/scripts/consume-explorer.mjs" --target "$PWD" --profile build
 npm run build
 ```
 
-Restart the dev server after importing. Consume only the producer’s committed UTF-8 `data/catalog.json` export. Keep the local copy ignored. Fix generated data at its source and reimport it. Never hand-edit the export, bypass validation or publish the sample.
+Restart the dev server after importing. Consume only the producer’s committed UTF-8 `data/catalog.json` export. Keep all other `data/*` files ignored. Fix generated data at its source and reimport it. Never hand-edit the export, bypass validation or publish the sample.
 
-**Every field in the bundled catalog is public.** Keep the producer identifier, credentials, cookies, private files, local catalog, recordings and caches out of Git. Keep raw timelines, reports and other producer files outside Explorer. Never expose secrets or private repository details to Vite, the browser, workflow logs or artifacts.
+**Every field in `data/catalog.json` is public.** Keep the producer identifier, credentials, cookies, private files, raw timelines, reports, recordings and caches out of Git. Never expose secrets or private repository details to Vite, the browser, workflow logs, commit messages or artifacts.
 
 ## Catalog contract
 
@@ -51,9 +51,10 @@ Restart the dev server after importing. Consume only the producer’s committed 
 
 ## GitHub Pages
 
-- Build from trusted `main` on pushes, manual dispatch and Mondays at 08:17 and 18:17 UTC. The evening run picks up late publications. Read only the latest published catalog from the producer’s `main` through GitHub’s Contents API.
-- Restrict the `catalog` environment to `main`. Pass `CATALOG_REPOSITORY` and `CATALOG_READ_TOKEN` only to the download step. Limit the token to read-only Contents access on the producer repository.
-- Require lint, tests, type-checking, catalog validation and a successful production build. Block deployment on any failure. Only the deploy job receives Pages and OIDC write permissions. Publish only `dist/`. Never write back to either repository.
+- `.github/workflows/deploy-pages.yml` builds and deploys the committed `data/catalog.json` from trusted `main` on pushes and manual dispatch, requiring no producer secrets.
+- `.github/workflows/sync-catalog.yml` runs on `repository_dispatch` (`love-live-data-updated`) from the private producer or manual dispatch on `main`. It fetches only `data/catalog.json` through GitHub’s Contents API, validates, lints, tests and builds when changed, commits and pushes `data/catalog.json` to `main`, and deploys `dist/` to GitHub Pages.
+- Restrict the `catalog` environment to `main`. Pass `CATALOG_REPOSITORY` and `CATALOG_READ_TOKEN` only to the download step in `sync-catalog.yml`. Limit the token to read-only Contents access on the producer repository.
+- Require lint, tests, type-checking, catalog validation and a successful production build. Block commits and deployment on any failure. Only the deploy job receives Pages and OIDC write permissions. Publish only `dist/`. Never write back to the producer repository.
 
 ## Verification and handoff
 
