@@ -30,17 +30,11 @@ Restart the dev server after updating `data/catalog.json`. Only `data/catalog.js
 ## GitHub Pages
 
 1. In Explorer, open **Settings → Pages** and select **GitHub Actions** as the source.
-2. Under **Settings → Environments**, create an environment named `catalog`. Restrict deployment branches to the `main` branch. Protect changes to that branch and its workflows.
-3. Add the two **environment secrets** below. Keep the token scoped to the private data repository, with only **Contents** read access and the automatic metadata permission. Rotate it before expiry.
-4. In the private data repository, ensure `CONSUMER_DISPATCH_TOKEN` has **Contents: Read and write** access on Explorer so completed data updates dispatch `love-live-data-updated` directly.
-
-| Secret | Value |
-| --- | --- |
-| `CATALOG_REPOSITORY` | Private repository in `owner/repository` form, without a URL or `.git` suffix |
-| `CATALOG_READ_TOKEN` | [Fine-grained personal access token](https://docs.github.com/en/rest/repos/contents#get-repository-content) limited to that repository |
+2. Under **Settings → Secrets and variables → Actions**, add the `LOVE_LIVE_DATA_TOKEN` repository secret: a [fine-grained personal access token](https://docs.github.com/en/rest/repos/contents#get-repository-content) with read-only **Contents** access on the private data repository. Rotate it before expiry.
+3. In the private data repository, ensure `CONSUMER_DISPATCH_TOKEN` has **Contents: Read and write** access on Explorer so completed data updates dispatch `love-live-data-updated` directly.
 
 - [Deploy to GitHub Pages](.github/workflows/deploy-pages.yml) runs on pushes to `main` and manual dispatch. It builds directly from the committed `data/catalog.json` without needing any producer secrets, then deploys `dist/` to the `github-pages` environment.
-- [Sync catalog data](.github/workflows/sync-catalog.yml) runs when the private producer dispatches `love-live-data-updated` after a data update (or via manual dispatch on `main`). It downloads only `data/catalog.json` from the producer using the `catalog` environment secrets. If `data/catalog.json` changed, it runs lint, tests and the production build, commits and pushes the updated `data/catalog.json` to `main`, and deploys `dist/` to GitHub Pages. A failed download, check or build leaves `main` and the live site unchanged.
+- [Sync catalog data](.github/workflows/sync-catalog.yml) runs when the private producer dispatches `love-live-data-updated` after a data update (or via manual dispatch on `main`). It downloads only `data/catalog.json` from the producer using `LOVE_LIVE_DATA_TOKEN`. If `data/catalog.json` changed, it runs lint, tests and the production build, commits and pushes the updated `data/catalog.json` to `main`, and deploys `dist/` to GitHub Pages. A failed download, check or build leaves `main` and the live site unchanged.
 
 ## Attribution
 

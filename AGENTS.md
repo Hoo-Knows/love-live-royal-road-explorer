@@ -53,7 +53,7 @@ Restart the dev server after importing. Consume only the producer’s committed 
 
 - `.github/workflows/deploy-pages.yml` builds and deploys the committed `data/catalog.json` from trusted `main` on pushes and manual dispatch, requiring no producer secrets.
 - `.github/workflows/sync-catalog.yml` runs on `repository_dispatch` (`love-live-data-updated`) from the private producer or manual dispatch on `main`. It fetches only `data/catalog.json` through GitHub’s Contents API, validates, lints, tests and builds when changed, commits and pushes `data/catalog.json` to `main`, and deploys `dist/` to GitHub Pages.
-- Restrict the `catalog` environment to `main`. Pass `CATALOG_REPOSITORY` and `CATALOG_READ_TOKEN` only to the download step in `sync-catalog.yml`. Limit the token to read-only Contents access on the producer repository.
+- Pass the `LOVE_LIVE_DATA_TOKEN` repository secret only to the download step in `sync-catalog.yml`. Limit the token to read-only Contents access on the producer repository.
 - Require lint, tests, type-checking, catalog validation and a successful production build. Block commits and deployment on any failure. Only the deploy job receives Pages and OIDC write permissions. Publish only `dist/`. Never write back to the producer repository.
 
 ## Verification and handoff
