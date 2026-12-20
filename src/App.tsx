@@ -1,12 +1,11 @@
 import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { patternLabel, useCatalog } from "./catalog";
 import { isPlaybackCue, useAudioMoment } from "./audio";
 import { formatDate, formatSeconds } from "./format";
 import {
   facetOptions,
   filterSongs,
   filterSongsByFacet,
-  localizedCreatorNames,
+  creatorNames,
   localizedNames,
   localizedSeriesNames,
   sortSongs,
@@ -20,7 +19,7 @@ import {
   type StatisticMetric,
 } from "./statistics";
 import type { CategoryStatistic } from "./statistics";
-import type { CatalogOccurrence, CatalogSong } from "./types";
+import type { Catalog, CatalogOccurrence, CatalogSong } from "./types";
 
 function Metric({
   value,
@@ -208,10 +207,7 @@ function OccurrenceButton({
     label,
     position,
   }));
-  const romanNumeralText = occurrence.romanNumeralAnalyses
-    ?.filter((analysis) => analysis.trim())
-    .join(" · ");
-  const occurrenceLabel = romanNumeralText || occurrence.patternIds.map(patternLabel).join(" · ");
+  const occurrenceLabel = occurrence.romanNumeralAnalyses.join(" · ");
   return (
     <button
       type="button"
@@ -273,30 +269,21 @@ function isOccurrenceActiveAtTime(occurrence: CatalogOccurrence, playbackTime: n
     && playbackTime < occurrence.exactEndSeconds;
 }
 
-interface OccurrenceHighlight {
-  occurrence: CatalogOccurrence;
-  chordIndex: number | null;
-}
-
 function SongPlayer({
   song,
   language,
-  onOccurrenceSelect,
-  onOccurrenceChordPlay,
-  onPlaybackStop,
+  onAccentChange,
 }: {
   song: CatalogSong;
   language: Language;
-  onOccurrenceSelect: (occurrence: CatalogOccurrence) => void;
-  onOccurrenceChordPlay: (song: CatalogSong, occurrence: CatalogOccurrence) => void;
-  onPlaybackStop: () => void;
+  onAccentChange: (active: boolean) => void;
 }) {
   const text = translations[language];
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playbackTime, setPlaybackTime] = useState<number | null>(null);
   const audio = useAudioMoment(song, audioRef, {
-    onPlaybackStop,
-    onUserPlaybackControl: onPlaybackStop,
+    onPlaybackStop: () => onAccentChange(false),
+    onUserPlaybackControl: () => onAccentChange(false),
     onPlaybackTimeChange: setPlaybackTime,
   }, text);
   const capturePlaybackTime = (element: HTMLAudioElement) => {
@@ -318,28 +305,13 @@ function SongPlayer({
           return [{ occurrence, chordIndex: chordIndexAtTime(occurrence, playbackTime, true) }];
         })
       : [];
-  const highlightedOccurrenceIds = new Set(highlightedOccurrences.map(({ occurrence }) => occurrence.id));
   const activeChordByOccurrenceId = new Map(
     highlightedOccurrences.map(({ occurrence, chordIndex }) => [occurrence.id, chordIndex]),
   );
-  const highlightKey = highlightedOccurrences
-    .map(({ occurrence, chordIndex }) => `${occurrence.id}:${chordIndex ?? "none"}`)
-    .join("|");
-  const highlightCacheRef = useRef<{ key: string; song: CatalogSong; highlights: OccurrenceHighlight[] }>({
-    key: "",
-    song,
-    highlights: [],
-  });
-  if (highlightCacheRef.current.key !== highlightKey || highlightCacheRef.current.song !== song) {
-    highlightCacheRef.current = { key: highlightKey, song, highlights: highlightedOccurrences };
-  }
-  const stableHighlightedOccurrences = highlightCacheRef.current.highlights;
-
+  const cueChord = highlightedOccurrences.find(({ occurrence }) => isPlaybackCue(song, occurrence))?.chordIndex;
   useEffect(() => {
-    stableHighlightedOccurrences.forEach(({ occurrence, chordIndex }) => {
-      if (chordIndex !== null) onOccurrenceChordPlay(song, occurrence);
-    });
-  }, [onOccurrenceChordPlay, song, stableHighlightedOccurrences]);
+    if (cueChord === 0) onAccentChange(true);
+  }, [cueChord, onAccentChange]);
 
   if (song.status !== "analyzed" || !song.audioUrl) {
     return (
@@ -423,11 +395,11 @@ function SongPlayer({
               key={occurrence.id}
               occurrence={occurrence}
               disabled={!audio.metadataReady || audio.loadState === "loading" || audio.loadState === "error"}
-              selected={highlightedOccurrenceIds.has(occurrence.id)}
+              selected={activeChordByOccurrenceId.has(occurrence.id)}
               activeChordIndex={activeChordByOccurrenceId.get(occurrence.id) ?? null}
               onFocusLeave={audio.clearMomentSelection}
               onSelect={() => {
-                onOccurrenceSelect(occurrence);
+                onAccentChange(false);
                 audio.selectOccurrence(occurrence);
                 if (audioRef.current) {
                   capturePlaybackTime(audioRef.current);
@@ -448,17 +420,13 @@ const SongRow = memo(function SongRow({
   song,
   expanded,
   onToggle,
-  onOccurrenceSelect,
-  onOccurrenceChordPlay,
-  onPlaybackStop,
+  onAccentChange,
   language,
 }: {
   song: CatalogSong;
   expanded: boolean;
   onToggle: (songId: string) => void;
-  onOccurrenceSelect: (song: CatalogSong, occurrence: CatalogOccurrence) => void;
-  onOccurrenceChordPlay: (song: CatalogSong, occurrence: CatalogOccurrence) => void;
-  onPlaybackStop: () => void;
+  onAccentChange: (active: boolean) => void;
   language: Language;
 }) {
   const primaryTitle = language === "en"
@@ -473,7 +441,7 @@ const SongRow = memo(function SongRow({
   const metadata = [
     { key: "artists", value: localizedNames(song.artistNames, song.artistAliases, language).join(", ") },
     { key: "series", value: localizedSeriesNames(song.seriesNames, song.seriesAliases, language).join(", ") },
-    { key: "creators", value: localizedCreatorNames(song.creators, language).join(", ") },
+    { key: "creators", value: creatorNames(song.creators).join(", ") },
   ].filter(({ value }) => Boolean(value));
 
   return (
@@ -503,9 +471,7 @@ const SongRow = memo(function SongRow({
           <SongPlayer
             song={song}
             language={language}
-            onOccurrenceSelect={(occurrence) => onOccurrenceSelect(song, occurrence)}
-            onOccurrenceChordPlay={onOccurrenceChordPlay}
-            onPlaybackStop={onPlaybackStop}
+            onAccentChange={onAccentChange}
           />
         </div>
       ) : null}
@@ -560,6 +526,7 @@ const CatalogFacetControls = memo(function CatalogFacetControls({
           <button
             type="button"
             className={filter.dimension === "artists" ? "filter-active" : ""}
+            aria-label={text.filterCatalogByArtists}
             aria-pressed={filter.dimension === "artists"}
             onClick={() => selectDimension("artists")}
           >
@@ -639,8 +606,7 @@ const CatalogFacetControls = memo(function CatalogFacetControls({
   );
 });
 
-export default function App() {
-  const catalog = useCatalog();
+export default function App({ catalog }: { catalog: Catalog }) {
   const [language, setLanguage] = useState<Language>("en");
   const [query, setQuery] = useState("");
   const [sortMode, setSortMode] = useState<"occurrences" | "title">("occurrences");
@@ -669,20 +635,6 @@ export default function App() {
   const toggleSong = useCallback((songId: string) => {
     setOrangeHighlights(false);
     setExpandedSongId((current) => current === songId ? null : songId);
-  }, []);
-
-  const handleOccurrenceSelect = useCallback(() => {
-    setOrangeHighlights(false);
-  }, []);
-
-  const handleOccurrenceChordPlay = useCallback((song: CatalogSong, occurrence: CatalogOccurrence) => {
-    if (isPlaybackCue(song, occurrence)) {
-      setOrangeHighlights(true);
-    }
-  }, []);
-
-  const clearOrangeHighlights = useCallback(() => {
-    setOrangeHighlights(false);
   }, []);
 
   useEffect(() => {
@@ -814,9 +766,7 @@ export default function App() {
                   song={song}
                   expanded={expandedSongId === song.id}
                   onToggle={toggleSong}
-                  onOccurrenceSelect={handleOccurrenceSelect}
-                  onOccurrenceChordPlay={handleOccurrenceChordPlay}
-                  onPlaybackStop={clearOrangeHighlights}
+                  onAccentChange={setOrangeHighlights}
                   language={language}
                 />
               ))}

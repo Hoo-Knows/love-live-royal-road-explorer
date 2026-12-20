@@ -72,8 +72,6 @@ export interface UiText {
   allSeries: string;
   song: string;
   songs: string;
-  orderedByMomentCount: string;
-  orderedByTitle: string;
   filteredTo: string;
   fixtureNotice: string;
   noSongsFound: string;
@@ -120,7 +118,7 @@ export const translations: Record<Language, UiText> = {
     passingChord: "passing",
     playbackUnavailable: "Playback is unavailable",
     analysisNeedsAttention: "Analysis needs attention",
-    missingAudioUrl: "The source snapshot did not include a wiki audio URL.",
+    missingAudioUrl: "No wiki audio URL is available for this song.",
     songCouldNotBeAnalyzed: "This song could not be analyzed.",
     audioPreview: "Audio preview",
     released: "Released",
@@ -157,10 +155,8 @@ export const translations: Record<Language, UiText> = {
     allSeries: "All series",
     song: "song",
     songs: "songs",
-    orderedByMomentCount: "ordered by moment count",
-    orderedByTitle: "ordered by title",
     filteredTo: "filtered to",
-    fixtureNotice: "This build includes a small offline development slice. The maintainer pipeline can replace it with the complete pinned source snapshot.",
+    fixtureNotice: "This development preview uses sample songs and timestamps.",
     noSongsFound: "No songs found.",
     tryDifferentSearch: "Try a different title, artist, series, or composer/arranger name.",
     showFullCatalog: "Show the full catalog",
@@ -203,7 +199,7 @@ export const translations: Record<Language, UiText> = {
     passingChord: "経過コード",
     playbackUnavailable: "再生できません",
     analysisNeedsAttention: "解析に問題があります",
-    missingAudioUrl: "ソーススナップショットに wiki の音源 URL がありません。",
+    missingAudioUrl: "この曲の wiki 音源 URL はありません。",
     songCouldNotBeAnalyzed: "この楽曲は解析できませんでした。",
     audioPreview: "音源プレビュー",
     released: "リリース",
@@ -240,10 +236,8 @@ export const translations: Record<Language, UiText> = {
     allSeries: "すべてのシリーズ",
     song: "曲",
     songs: "曲",
-    orderedByMomentCount: "節数順",
-    orderedByTitle: "タイトル順",
     filteredTo: "絞り込み：",
-    fixtureNotice: "このビルドにはオフライン開発用の小さなデータが含まれています。メンテナーパイプラインで固定ソーススナップショット全体に置き換えられます。",
+    fixtureNotice: "開発用プレビューでは、サンプルの楽曲と再生位置を表示しています。",
     noSongsFound: "楽曲が見つかりません。",
     tryDifferentSearch: "別のタイトル、アーティスト名、シリーズ名、または作曲・編曲者名を試してください。",
     showFullCatalog: "カタログ全体を表示",

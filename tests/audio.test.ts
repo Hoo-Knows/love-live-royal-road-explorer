@@ -16,6 +16,7 @@ const occurrence: CatalogOccurrence = {
     { startSeconds: 7.4, endSeconds: 9.8 },
   ],
   patternIds: ["iv-v-iii-vi"],
+  romanNumeralAnalyses: ["IV → V7 → iii → vi"],
   passingChordIndex: null,
   provenance: "automatic",
 };

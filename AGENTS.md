@@ -1,46 +1,64 @@
-# Repository Instructions
+# Love Live Royal Road Explorer
 
-## Source of Truth
+This file is the repository’s product contract and working guide. Read it before making changes. Update it when product scope, data contracts, dependencies, playback or deployment change.
 
-- Read `PLAN.md` before making changes. It is the authoritative product contract for architecture, matching, data, and playback behavior.
-- Keep implementation and tests consistent with `PLAN.md`; do not duplicate its detailed requirements here.
-- Update `PLAN.md` when intentionally changing product scope, matching rules, data contracts, playback behavior, dependencies, audio sources, services, or deployment.
+## Repository boundaries
 
-## Repository Boundaries
+- Keep Explorer a static Vite/React/TypeScript listening atlas with relative assets. Put frontend code in `src/`, build tooling in `scripts/` and tests in `tests/`.
+- The private data producer owns collection, metadata corrections, recording selection, detector revisions, provenance, matching, analysis and validation against raw timelines. Make changes to those processes upstream. Never add scraping, recognition, a runtime backend or an audio mirror here.
+- Preserve UTF-8 text, including Japanese names and interface copy, attribution, playback behavior and unrelated user changes. Avoid destructive resets and broad deletes.
+- Credit [ll-fans](https://ll-fans.jp/) for metadata, [Love Live! Wiki](https://love-live.fandom.com/wiki/Love_Live!_Wiki) for names and recording links, and the MIT-licensed [large-vocabulary chord recognizer](https://github.com/Hoo-Knows/large-vocabulary-chord-recognition) for detection. Keep the automated-analysis disclaimer. Recordings remain hosted by the wiki.
 
-- Keep the deployed application a static Vite/React/TypeScript site with relative assets. Runtime data comes only from committed JSON.
-- Keep analysis in the maintainer-only Python 3.9/`uv` pipeline. Do not add a runtime backend, database, authentication, Docker, client-side detector, or hosted audio mirror.
-- Preserve the pinned `chord_recognition_module` submodule, dependency revisions, source snapshot provenance, and required attribution.
+## Development and catalog imports
 
-## Files and Safety
+Use Node 24 and install locked packages with `npm ci`. Start local development with `npm run dev`. A checkout without a catalog uses the labeled sample shared with the tests. Development and tests must work without GitHub access.
 
-- Keep frontend code in `src/`, maintainer tooling in `scripts/`, and editable matching inputs in `data/patterns.json` and `data/overrides.json`, and metadata corrections in `data/source-overrides.json`.
-- Treat `data/source/`, `data/raw/`, `data/analysis-manifest.json`, and `data/catalog.json` as generated output. Change their generators or inputs and regenerate them; never hand-edit compiled output.
-- Preserve UTF-8 text, including Japanese names and interface copy.
-- Never commit downloaded audio, credentials, cookies, caches, or detector temporary artifacts.
-- Preserve unrelated user changes. Avoid destructive resets and broad deletes.
+For a production build, use an authorized checkout of the producer outside Explorer. Set `DATA_ROOT` to its absolute path and run the build profile from the Explorer root.
 
-## Workflow
+```sh
+node "$DATA_ROOT/scripts/consume-explorer.mjs" --target "$PWD" --profile build
+npm run build
+```
 
-- Use the repository-local `royal-road-analysis` skill for analysis, source refreshes, detector changes, pattern/override compilation, and generated catalog validation.
-- Treat full catalog analysis, detector-wide reanalysis, and multi-song resume or retry runs as long-running analysis workflows. This policy does not apply to single-song analysis, pattern/override compilation, tests, data validation, type-checking, or builds.
-- Do not start a long-running analysis workflow by default, either synchronously or as a detached/background process. Complete any safe preparation, then hand off the exact command and working directory, the expected generated outputs and provenance, and the follow-up validation commands.
-- Start a long-running analysis workflow only when the user explicitly approves the exact command and states whether the agent may wait for it or must run it detached. A broad request to work on the analysis pipeline is not approval to start such a run.
-- For an explicitly approved detached run, write output to a dedicated log, provide a status-check command, and confirm before starting that no other analysis process is writing generated data.
-- Do not report work that depends on a long-running analysis as complete until its generated outputs have subsequently been inspected and validated.
-- Do not run a full catalog analysis unless the requested work requires it. Pattern- or override-only changes use the compile workflow without downloading audio or invoking the detector.
-- When generated counts change, report the source snapshot and detector/config revisions responsible.
+Restart the dev server after importing. Consume only the producer’s committed UTF-8 `data/catalog.json` export. Keep the local copy ignored. Fix generated data at its source and reimport it. Never hand-edit the export, bypass validation or publish the sample.
 
-## Useful Commands
+**Every field in the bundled catalog is public.** Keep the producer identifier, credentials, cookies, private files, local catalog, recordings and caches out of Git. Keep raw timelines, reports and other producer files outside Explorer. Never expose secrets or private repository details to Vite, the browser, workflow logs or artifacts.
 
-- `npm.cmd ci` installs the locked frontend dependencies.
-- `npm.cmd run dev` starts the Vite development server.
-- `npm.cmd run lint` runs the Python and frontend linters.
-- `npm.cmd run typecheck` checks TypeScript without emitting files.
-- `npm.cmd exec -- vitest run --configLoader runner` runs the frontend tests once.
-- `uv run --no-cache python -m unittest discover -s scripts/tests -p "test_*.py"` runs the Python tests.
-- `uv run --no-cache python scripts/validate_data.py` validates generated analysis data and catalog aggregates.
-- `npm.cmd exec -- vite build --configLoader runner --outDir .build/verify` creates a production bundle in an ignored workspace directory.
-- Run `npm test` and confirm it passes before handoff.
+## Catalog contract
 
-Run the checks applicable to the changed area before handing off. For behavior or data-contract changes, run lint, both test suites, data validation, type-checking, and the production build.
+- Use schema `4.2.0` and the public types in `src/types.ts`. Preserve creator IDs and aliases, ordered artist and series credits, searchable titles, recording statuses, metrics and occurrence IDs. Keep every song represented as analyzed, unavailable or failed.
+- Show the structural progressions `IV–V–iii–vi` (`iv-v-iii-vi`) and `IV–V–III–vi` (`iv-v-iii-substitution-vi`). Never recompute matches or infer song keys in the browser.
+- Exact occurrences have four chords. Passing occurrences retain all five chord labels and bounds and identify one internal passing chord. Omit it from the four-anchor Roman-numeral analysis. Display one decorated analysis per matched pattern in source order.
+- Validate before bundling. Reject missing, malformed, empty, fixture or incompatible production data, unexpected fields, duplicate identities, invalid wiki audio links, inconsistent chord or playback bounds and incorrect counts.
+
+## Catalog UI and search
+
+- Show matching-song, analyzed, catalog, occurrence, unavailable and failed totals directly from the catalog. Keep unavailable and failed songs searchable and non-playable.
+- Keep public progression labels in results. Omit mode suffixes, key-confidence controls, hidden definitions and pattern filters. Keep the hero free of progression graphics and pattern labels. Never show source or detector revision hashes.
+- Initially show all songs sorted by occurrence count and normalized title. Offer title sorting and artist, series and composer/arranger facets. Pair Japanese and English artist names under one stable identity. Rank artist and creator options by credited-song count, breaking ties by normalized display name and then staff ID for creators. Filter creators by canonical ll-fans staff ID. Keep series options in catalog order.
+- Provide an app-wide English/Japanese toggle for interface copy and song, artist and series names. Use producer-supplied names and translations. Never synthesize artist or title translations. Preserve one alias slot per credit. Use `王道進行` for the Royal Road progression.
+- Support Unicode-aware, case-insensitive substring search across Japanese, English and phonetic titles, artists, series, composers, arrangers and every staff-name alias. Use canonical ll-fans staff names in both languages when translations are unavailable.
+- Show side-by-side leaderboard charts for matching songs and occurrences with a shared Artists, Series or Composer/Arranger toggle. Rank the full catalog independently of song-list filters. Credit every listed name with one matching song and its full occurrence count. Count each creator once per song even when credited for both roles.
+- Keep the full rankings keyboard-scrollable. Preserve keyboard access, visible focus, responsive styling and reduced-motion support.
+
+## Playback
+
+- Explain how to play occurrences from a song row. Expand one row at a time with one player. Show timestamped controls with a single plain line of decorated Roman numerals and the raw chord labels.
+- Fetch wiki audio only on expansion with a no-referrer blob request. Revoke the blob URL on collapse. Provide direct-URL and failure fallbacks. Localize all hook-generated errors in the active language.
+- During ordinary playback, highlight each active occurrence and its current chord using the supplied exact segment bounds. During moment playback, highlight only the selected occurrence and its chords. Clear highlights when playback ends or the listener switches modes or moments.
+- Seek to the padded start and pause at the padded end. Monitor boundaries with animation frames and media/timer fallbacks for background tabs. Ignore stale play promises. Stop current playback on selection changes. Clear selection when the moment control loses focus. Stop automatic end monitoring when native controls take over.
+- When the first chord of the `3:16.4` occurrence in `Genyou Yakou` starts, transition highlights to orange until playback stops, native controls take over or the song detail closes.
+
+## GitHub Pages
+
+- Build from trusted `main` on pushes, manual dispatch and Mondays at 08:17 and 18:17 UTC. The evening run picks up late publications. Read only the latest published catalog from the producer’s `main` through GitHub’s Contents API.
+- Restrict the `catalog` environment to `main`. Pass `CATALOG_REPOSITORY` and `CATALOG_READ_TOKEN` only to the download step. Limit the token to read-only Contents access on the producer repository.
+- Require lint, tests, type-checking, catalog validation and a successful production build. Block deployment on any failure. Only the deploy job receives Pages and OIDC write permissions. Publish only `dist/`. Never write back to either repository.
+
+## Verification and handoff
+
+- Run `npm run lint`, `npm run typecheck` and `npm test` before handoff. For build, data or behavior changes, also run `npm run build` with an authorized export and check that only the public site is packaged. If no export is available, report the missing verification.
+- Cover development without a catalog, production sample rejection, malformed or incompatible exports, unexpected private fields, playback bounds and aggregate consistency.
+- Test multilingual search and sorting, creator aliases and IDs, option ordering, co-credit deduplication, identical creator names with distinct IDs, totals, rankings independent of filters, status rendering and the absence of key controls and mode suffixes.
+- Test audio loading and cleanup, highlighting, seeking, stopping and failure fallbacks.
+- Check that no ignored or private artifacts are staged. When reporting catalog changes, include unavailable and failed counts. If totals change, report the upstream snapshot, detector revision and matching configuration when available to the maintainer. Keep private provenance out of public outputs.

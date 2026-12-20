@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   facetOptions,
-  facetValues,
   filterSongs,
   filterSongsByFacet,
   localizedSeriesNames,
@@ -98,13 +97,12 @@ describe("catalog search and sorting", () => {
       }),
     ];
 
-    expect(facetValues(songs, "artists")).toEqual(["Aqours", "μ's"]);
-    expect(facetValues(songs, "artists", "en")).toEqual(["Aqours English", "μ's"]);
+    expect(facetOptions(songs, "artists").map(({ label }) => label)).toEqual(["Aqours", "μ's"]);
     expect(facetOptions(songs, "artists", "en")).toEqual([
       { value: "Aqours", label: "Aqours English" },
       { value: "μ's", label: "μ's" },
     ]);
-    expect(facetValues(songs, "series")).toEqual(["Love Live!", "Love Live! Sunshine!!"]);
+    expect(facetOptions(songs, "series").map(({ label }) => label)).toEqual(["Love Live!", "Love Live! Sunshine!!"]);
     expect(filterSongsByFacet(songs, { dimension: "artists", value: "aqours" }).map(({ id }) => id)).toEqual(["aqours", "aqours-second-song"]);
     expect(filterSongsByFacet(songs, { dimension: "series", value: "SUNSHINE" }).map(({ id }) => id)).toEqual(["aqours"]);
     expect(filterSongsByFacet(songs, { dimension: "all", value: null })).toEqual(songs);
@@ -115,7 +113,7 @@ describe("catalog search and sorting", () => {
 
     expect(localizedSeriesNames(songs[0].seriesNames, songs[0].seriesAliases, "ja")).toEqual(["ラブライブ！サンシャイン!!"]);
     expect(localizedSeriesNames(songs[0].seriesNames, songs[0].seriesAliases, "en")).toEqual(["Love Live! Sunshine!!"]);
-    expect(facetValues(songs, "series", "en")).toEqual(["Love Live! Sunshine!!"]);
+    expect(facetOptions(songs, "series", "en").map(({ label }) => label)).toEqual(["Love Live! Sunshine!!"]);
   });
 
   it("orders series facets in the requested catalog order", () => {
@@ -131,7 +129,7 @@ describe("catalog search and sorting", () => {
     ];
 
     const songs = series.map((seriesName, index) => song({ id: `series-${index}`, seriesNames: [seriesName] }));
-    expect(facetValues(songs, "series")).toEqual([
+    expect(facetOptions(songs, "series").map(({ label }) => label)).toEqual([
       "ラブライブ！",
       "ラブライブ！サンシャイン!!",
       "虹ヶ咲学園スクールアイドル同好会",

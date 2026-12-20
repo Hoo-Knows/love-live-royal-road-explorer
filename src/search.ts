@@ -86,9 +86,9 @@ export function songSearchValues(song: CatalogSong): string[] {
     song.titles.en,
     song.titles.phonetic,
     ...song.artistNames,
-    ...(song.artistAliases ?? []),
+    ...song.artistAliases,
     ...song.seriesNames.flatMap((name) => [name, englishSeriesName(name)]),
-    ...(song.seriesAliases ?? []),
+    ...song.seriesAliases,
     ...song.creators.flatMap((creator) => [creator.name, ...creator.aliases]),
   ].filter((value): value is string => Boolean(value));
 }
@@ -110,7 +110,6 @@ interface FacetEntry {
   id?: string;
   ja: string | undefined;
   en: string | undefined;
-  aliases?: string[];
 }
 
 function facetEntries(song: CatalogSong, dimension: Exclude<CatalogFilterDimension, "all">): FacetEntry[] {
@@ -119,34 +118,34 @@ function facetEntries(song: CatalogSong, dimension: Exclude<CatalogFilterDimensi
       id: creator.id,
       ja: creator.name.trim() || undefined,
       en: creator.name.trim() || undefined,
-      aliases: creator.aliases,
     })).filter((entry) => Boolean(entry.ja || entry.en));
   }
   const names = dimension === "artists" ? song.artistNames : song.seriesNames;
   const aliases = dimension === "artists" ? song.artistAliases : song.seriesAliases;
-  const entryCount = Math.max(names.length, aliases?.length ?? 0);
+  const entryCount = Math.max(names.length, aliases.length);
 
   return Array.from({ length: entryCount }, (_, index) => {
     const ja = names[index]?.trim() || undefined;
     return {
       ja,
-      en: aliases?.[index]?.trim() || (dimension === "series" ? englishSeriesName(ja) : undefined),
+      en: aliases[index]?.trim() || (dimension === "series" ? englishSeriesName(ja) : undefined),
     };
   }).filter((entry) => Boolean(entry.ja || entry.en));
 }
 
 export function localizedNames(
   names: string[],
-  aliases: string[] | undefined,
+  aliases: string[],
   language: Language,
+  fallback?: (name: string | undefined) => string | undefined,
 ): string[] {
   const values: string[] = [];
   const seen = new Set<string>();
-  const entryCount = Math.max(names.length, aliases?.length ?? 0);
+  const entryCount = Math.max(names.length, aliases.length);
 
   for (let index = 0; index < entryCount; index += 1) {
     const ja = names[index]?.trim();
-    const en = aliases?.[index]?.trim();
+    const en = aliases[index]?.trim() || fallback?.(ja);
     const value = language === "en" ? en || ja : ja || en;
     if (!value) continue;
     const key = normalizeSearchText(value);
@@ -160,28 +159,13 @@ export function localizedNames(
 
 export function localizedSeriesNames(
   names: string[],
-  aliases: string[] | undefined,
+  aliases: string[],
   language: Language,
 ): string[] {
-  const values: string[] = [];
-  const seen = new Set<string>();
-  const entryCount = Math.max(names.length, aliases?.length ?? 0);
-
-  for (let index = 0; index < entryCount; index += 1) {
-    const ja = names[index]?.trim();
-    const en = aliases?.[index]?.trim() || englishSeriesName(ja);
-    const value = language === "en" ? en || ja : ja || en;
-    if (!value) continue;
-    const key = normalizeSearchText(value);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    values.push(value);
-  }
-
-  return values;
+  return localizedNames(names, aliases, language, englishSeriesName);
 }
 
-export function localizedCreatorNames(creators: CatalogCreator[], _language: Language): string[] {
+export function creatorNames(creators: CatalogCreator[]): string[] {
   const values: string[] = [];
   const seenIds = new Set<string>();
   for (const creator of creators) {
@@ -195,7 +179,7 @@ export function localizedCreatorNames(creators: CatalogCreator[], _language: Lan
 }
 
 function facetSearchValues(song: CatalogSong, dimension: Exclude<CatalogFilterDimension, "all">): string[] {
-  return facetEntries(song, dimension).flatMap((entry) => [entry.ja, entry.en, ...(entry.aliases ?? [])])
+  return facetEntries(song, dimension).flatMap((entry) => [entry.ja, entry.en])
     .filter((value): value is string => Boolean(value));
 }
 
@@ -229,7 +213,6 @@ interface FacetAccumulator {
   value: string;
   labels: { ja?: string; en?: string };
   songIds: Set<string>;
-  id?: string;
 }
 
 export function facetOptions(
@@ -242,27 +225,12 @@ export function facetOptions(
 
   for (const song of songs) {
     for (const entry of facetEntries(song, dimension)) {
-      if (dimension === "creators") {
-        if (!entry.id) continue;
-        const option = valueKeys.get(entry.id) ?? {
-          value: entry.id,
-          labels: {},
-          songIds: new Set<string>(),
-          id: entry.id,
-        };
-        if (!valueKeys.has(entry.id)) options.add(option);
-        option.labels.ja ??= entry.ja;
-        option.labels.en ??= entry.en;
-        option.songIds.add(song.id);
-        valueKeys.set(entry.id, option);
-        continue;
-      }
-      const entryKeys = [entry.ja, entry.en]
+      const entryKeys = entry.id ? [entry.id] : [entry.ja, entry.en]
         .filter((value): value is string => Boolean(value))
         .map(normalizeSearchText);
       const existing = entryKeys.map((key) => valueKeys.get(key)).find(Boolean);
       const option = existing ?? {
-        value: entry.ja ?? entry.en ?? "",
+        value: entry.id ?? entry.ja ?? entry.en ?? "",
         labels: {},
         songIds: new Set<string>(),
       };
@@ -284,16 +252,14 @@ export function facetOptions(
         if (songCountDifference !== 0) return songCountDifference;
       }
 
+      const leftLabel = left.labels[language] ?? left.labels.ja ?? left.labels.en ?? left.value;
+      const rightLabel = right.labels[language] ?? right.labels.ja ?? right.labels.en ?? right.value;
       if (dimension === "series") {
-        const leftLabel = left.labels[language] ?? left.labels.ja ?? left.labels.en ?? left.value;
-        const rightLabel = right.labels[language] ?? right.labels.ja ?? right.labels.en ?? right.value;
         const leftOrder = seriesSortIndex.get(normalizeSearchText(leftLabel)) ?? seriesSortGroups.length;
         const rightOrder = seriesSortIndex.get(normalizeSearchText(rightLabel)) ?? seriesSortGroups.length;
         if (leftOrder !== rightOrder) return leftOrder - rightOrder;
       }
 
-      const leftLabel = left.labels[language] ?? left.labels.ja ?? left.labels.en ?? left.value;
-      const rightLabel = right.labels[language] ?? right.labels.ja ?? right.labels.en ?? right.value;
       const labelDifference = titleCollator.compare(
         normalizeSearchText(leftLabel),
         normalizeSearchText(rightLabel),
@@ -306,14 +272,6 @@ export function facetOptions(
       value: option.value,
       label: option.labels[language] ?? option.labels.ja ?? option.labels.en ?? option.value,
     }));
-}
-
-export function facetValues(
-  songs: CatalogSong[],
-  dimension: Exclude<CatalogFilterDimension, "all">,
-  language: Language = "ja",
-): string[] {
-  return facetOptions(songs, dimension, language).map(({ label }) => label);
 }
 
 export function normalizedTitle(song: CatalogSong, language: Language = "ja"): string {

@@ -27,8 +27,7 @@ export interface CatalogOccurrence {
   chordLabels: string[];
   chordBounds: CatalogChordBound[];
   patternIds: string[];
-  /** Optional for compatibility with hand-built test/catalog snapshots. */
-  romanNumeralAnalyses?: string[];
+  romanNumeralAnalyses: string[];
   passingChordIndex: number | null;
   provenance: OccurrenceProvenance;
 }

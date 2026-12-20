@@ -1,14 +1,10 @@
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { isPlaybackCue } from "../src/audio";
-import { catalogStore } from "../src/catalog";
 import type { Catalog, CatalogOccurrence, CatalogSong } from "../src/types";
 
-const initialCatalog = catalogStore.getSnapshot();
 const fixturePattern = { id: "iv-v-iii-vi", label: "IV -> V -> iii -> vi" };
-// Playback behavior must remain testable when a refreshed source snapshot
-// cannot independently verify this recording.
 function cueOccurrence(start: number, id: string): CatalogOccurrence {
   return {
     id,
@@ -43,8 +39,6 @@ const targetSong: CatalogSong = {
   occurrenceCount: 2,
   occurrences: [cueOccurrence(10, "fixture-earlier-moment"), targetOccurrence],
 };
-const targetSongFixture = targetSong;
-const targetOccurrenceFixture = targetOccurrence;
 
 const fixtureCatalog: Catalog = {
   schemaVersion: "4.2.0",
@@ -63,7 +57,7 @@ const fixtureCatalog: Catalog = {
 
 function songButton(): HTMLButtonElement {
   const button = document.querySelector<HTMLButtonElement>(
-    `button.song-summary[aria-controls="song-detail-${targetSongFixture.id}"]`,
+    `button.song-summary[aria-controls="song-detail-${targetSong.id}"]`,
   );
   if (!button) {
     throw new Error("Expected the playback fixture song button.");
@@ -72,7 +66,7 @@ function songButton(): HTMLButtonElement {
 }
 
 function momentButton(): HTMLButtonElement {
-  const occurrenceIndex = targetSongFixture.occurrences.indexOf(targetOccurrenceFixture);
+  const occurrenceIndex = targetSong.occurrences.indexOf(targetOccurrence);
   const button = document.querySelectorAll<HTMLButtonElement>(".occurrence-button")[occurrenceIndex];
   if (!button) {
     throw new Error("Expected the marked occurrence button.");
@@ -81,15 +75,6 @@ function momentButton(): HTMLButtonElement {
 }
 
 describe("playback accent", () => {
-  beforeEach(() => {
-    catalogStore.replace(fixtureCatalog);
-  });
-
-  afterEach(() => {
-    cleanup();
-    catalogStore.replace(initialCatalog);
-  });
-
   it("recognizes only the marked song's 3:16.4 moment", () => {
     expect(isPlaybackCue(targetSong, targetOccurrence)).toBe(true);
     expect(isPlaybackCue(targetSong, targetSong.occurrences[0])).toBe(false);
@@ -102,7 +87,7 @@ describe("playback accent", () => {
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());

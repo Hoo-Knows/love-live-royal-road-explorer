@@ -87,4 +87,6 @@ export const fixtureCatalog: Catalog = {
   songs: [snowSong, unavailableSong, failedSong],
 };
 
+export default fixtureCatalog;
+
 export const snowOccurrence = snowSong.occurrences[0];

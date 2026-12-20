@@ -13,23 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Python environments, bytecode, and tool caches
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-.coverage.*
-htmlcov/
+# Private catalog imports, local caches, and audio
+/data/
 .cache/
-analysis-cache/
-.uv-cache/
-
-# Maintainer-only HTTP/audio caches and transient analysis files
-data/cache/
-data/audio/
 *.part
 *.ogg
 *.mp3
@@ -47,6 +33,3 @@ data/audio/
 .DS_Store
 Thumbs.db
 Desktop.ini
-
-# Interrupted source publication and scraping scratch files
-data/source/*.tmp

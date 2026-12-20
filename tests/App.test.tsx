@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { catalogStore } from "../src/catalog";
 import type { CatalogSong } from "../src/types";
 import { failedSong, fixtureCatalog, snowOccurrence, snowSong, unavailableSong } from "./app-fixtures";
 
@@ -42,14 +41,10 @@ function statisticsChart(index: number): HTMLElement {
 }
 
 describe("catalog browser", () => {
-  beforeEach(() => {
-    catalogStore.replace(fixtureCatalog);
-  });
-
   it("renders every status and does not fetch audio until a row expands", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     expect(document.querySelector("header")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
@@ -62,7 +57,7 @@ describe("catalog browser", () => {
   });
 
   it("shows direct totals without key-confidence controls", () => {
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
     expect(document.querySelectorAll("fieldset")).toHaveLength(4);
     const metrics = document.querySelector(".metrics");
     expect(metrics).toBeInTheDocument();
@@ -72,7 +67,7 @@ describe("catalog browser", () => {
   });
 
   it("ranks matching songs and occurrences with a shared grouping toggle", () => {
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     expect(document.querySelector("#statistics-heading")).toBeInTheDocument();
     const artistToggle = controlButton(".statistics-toggle", 0);
@@ -97,17 +92,15 @@ describe("catalog browser", () => {
   });
 
   it("keeps the selected grouping and refreshes chart data after a catalog update", () => {
-    render(<App />);
+    const { rerender } = render(<App catalog={fixtureCatalog} />);
     fireEvent.click(controlButton(".statistics-toggle", 1));
 
-    act(() => {
-      catalogStore.replace({
-        ...fixtureCatalog,
-        songs: fixtureCatalog.songs.map((song) => song.id === snowSong.id
-          ? { ...song, seriesNames: ["Fresh Series"], seriesAliases: ["Fresh Series"] }
-          : song),
-      });
-    });
+    rerender(<App catalog={{
+      ...fixtureCatalog,
+      songs: fixtureCatalog.songs.map((song) => song.id === snowSong.id
+        ? { ...song, seriesNames: ["Fresh Series"], seriesAliases: ["Fresh Series"] }
+        : song),
+    }} />);
 
     expect(controlButton(".statistics-toggle", 1)).toHaveAttribute("aria-pressed", "true");
     const seriesChart = statisticsChart(0);
@@ -116,7 +109,7 @@ describe("catalog browser", () => {
   });
 
   it("filters the catalog with artist and series facet toggles", () => {
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     const filterGroup = document.querySelector<HTMLElement>("fieldset.filter-control");
     if (!filterGroup) throw new Error("Expected the catalog filter controls.");
@@ -151,7 +144,7 @@ describe("catalog browser", () => {
   });
 
   it("shows only the result count after a search", () => {
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.change(screen.getByRole("searchbox"), {
       target: { value: "Snow" },
@@ -163,7 +156,7 @@ describe("catalog browser", () => {
   });
 
   it("switches the interface between English and Japanese", () => {
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     expect(document.documentElement).toHaveAttribute("lang", "en");
     const japaneseToggle = controlButton(".language-toggle", 1);
@@ -186,7 +179,7 @@ describe("catalog browser", () => {
   });
 
   it("shows Japanese song subtitles only in English mode", () => {
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     const japaneseTitle = failedSong.titles.ja;
     if (!japaneseTitle) throw new Error("Expected the fixture song to have a Japanese title.");
@@ -206,9 +199,7 @@ describe("catalog browser", () => {
       artistNames: [`Unit ${index + 1}`],
       artistAliases: [`Unit ${index + 1}`],
     }));
-    catalogStore.replace({ ...fixtureCatalog, songs: rankedSongs });
-
-    render(<App />);
+    render(<App catalog={{ ...fixtureCatalog, songs: rankedSongs }} />);
 
     const chart = statisticsChart(0);
     expect(chart).toHaveAttribute("tabindex", "0");
@@ -223,7 +214,7 @@ describe("catalog browser", () => {
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
@@ -236,9 +227,7 @@ describe("catalog browser", () => {
     expect(moment).toBeDisabled();
     fireEvent.loadedMetadata(audio!);
     expect(moment).toBeEnabled();
-    const romanAnalysis = snowOccurrence.romanNumeralAnalyses?.[0];
-    if (!romanAnalysis) throw new Error("Expected the fixture occurrence to include a Roman-numeral analysis.");
-    expect(moment).toHaveTextContent(romanAnalysis);
+    expect(moment).toHaveTextContent(snowOccurrence.romanNumeralAnalyses[0]);
     expect(moment.querySelector(".occurrence-analysis")).not.toBeInTheDocument();
     fireEvent.click(moment);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
@@ -254,7 +243,7 @@ describe("catalog browser", () => {
       playbackFrame = callback;
       return 1;
     });
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -280,7 +269,7 @@ describe("catalog browser", () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, blob: async () => new Blob(["audio"]) });
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fixture");
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -334,16 +323,16 @@ describe("catalog browser", () => {
       occurrenceCount: snowSong.occurrenceCount + 1,
       occurrences: [precedingOccurrence, ...snowSong.occurrences],
     };
-    catalogStore.replace({
+    const catalog = {
       ...fixtureCatalog,
       metrics: { ...fixtureCatalog.metrics, totalOccurrenceCount: overlappingSong.occurrenceCount },
       songs: [overlappingSong, unavailableSong, failedSong],
-    });
+    };
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, blob: async () => new Blob(["audio"]) });
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fixture");
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    render(<App />);
+    render(<App catalog={catalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -370,7 +359,7 @@ describe("catalog browser", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fixture");
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -404,7 +393,7 @@ describe("catalog browser", () => {
     vi.spyOn(HTMLMediaElement.prototype, "play")
       .mockImplementationOnce(() => firstPlay)
       .mockImplementationOnce(() => secondPlay);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -438,12 +427,11 @@ describe("catalog browser", () => {
       occurrenceCount: snowSong.occurrenceCount + 1,
       occurrences: [...snowSong.occurrences, passingOccurrence],
     };
-    catalogStore.replace({
+    render(<App catalog={{
       ...fixtureCatalog,
       metrics: { ...fixtureCatalog.metrics, totalOccurrenceCount: passingSong.occurrenceCount },
       songs: [passingSong, unavailableSong, failedSong],
-    });
-    render(<App />);
+    }} />);
 
     fireEvent.click(songButton());
     const passingButton = occurrenceButton(snowSong.occurrences.length);
@@ -463,7 +451,7 @@ describe("catalog browser", () => {
       return 1;
     });
     const cancelFrameMock = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => undefined);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -498,7 +486,7 @@ describe("catalog browser", () => {
       monitoredFrame = callback;
       return 1;
     });
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
 
     fireEvent.click(songButton());
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -522,7 +510,7 @@ describe("catalog browser", () => {
   it("falls back to the direct wiki URL with a clear message when blob fetch fails", async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error("CORS blocked"));
     vi.stubGlobal("fetch", fetchMock);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
     fireEvent.click(songButton());
     const audioStatus = await screen.findByRole("status");
     expect(audioStatus).toBeInTheDocument();
@@ -534,7 +522,7 @@ describe("catalog browser", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fixture");
     const revokeMock = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
-    render(<App />);
+    render(<App catalog={fixtureCatalog} />);
     const snow = songButton();
     fireEvent.click(snow);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -549,7 +537,7 @@ describe("catalog browser", () => {
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:fixture");
     const pauseMock = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    render(<App />);
+    const { rerender } = render(<App catalog={fixtureCatalog} />);
 
     const search = screen.getByRole("searchbox");
     fireEvent.change(search, { target: { value: "Snow" } });
@@ -569,13 +557,11 @@ describe("catalog browser", () => {
           occurrences: [],
         }
       : song);
-    act(() => {
-      catalogStore.replace({
-        ...fixtureCatalog,
-        metrics: { ...fixtureCatalog.metrics, matchingSongCount: 0, totalOccurrenceCount: 99 },
-        songs: updatedSongs,
-      });
-    });
+    rerender(<App catalog={{
+      ...fixtureCatalog,
+      metrics: { ...fixtureCatalog.metrics, matchingSongCount: 0, totalOccurrenceCount: 99 },
+      songs: updatedSongs,
+    }} />);
 
     expect(search).toHaveValue("Snow");
     expect(controlButton(".sort-control", 1)).toHaveClass("sort-active");

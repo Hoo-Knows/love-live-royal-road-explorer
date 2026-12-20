@@ -6,17 +6,11 @@
   "scripts": {
     "dev": "vite",
     "preview": "vite preview",
-    "build": "tsc -b && vite build",
+    "build": "npm run typecheck && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "npm run lint:python && npm run lint:frontend",
-    "lint:python": "uv run --no-cache ruff check analyze.py scripts",
-    "lint:frontend": "biome lint src vite.config.ts",
-    "validate:data": "uv run --cache-dir .uv-cache python scripts/validate_data.py",
-    "analysis": "uv run --cache-dir .uv-cache analyze.py",
-    "compile:catalog": "uv run --cache-dir .uv-cache python scripts/compile_catalog.py",
-    "test:python": "uv run --cache-dir .uv-cache python -m unittest discover -s scripts/tests -p \"test_*.py\""
+    "lint": "biome lint src scripts vite.config.ts"
   },
   "dependencies": {
     "react": "19.2.8",

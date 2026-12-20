@@ -1,21 +1,12 @@
-import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+import { catalogModule } from "./scripts/catalog.ts";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: "./",
   plugins: [react()],
-  server: {
-    watch: {
-      ignored: [
-        "**/.cache/**",
-        "**/.ruff_cache/**",
-        "**/.uv-cache/**",
-        "**/.venv/**",
-        "**/chord_recognition_module/**",
-        "**/data/raw/**",
-        "**/data/analysis-manifest.json",
-      ],
-    },
+  resolve: {
+    alias: { "explorer-catalog": catalogModule(command) },
   },
   test: {
     environment: "jsdom",
@@ -24,6 +15,6 @@ export default defineConfig({
     globals: true,
     pool: "threads",
     maxWorkers: 1,
-    fileParallelism: false
-  }
-});
+    fileParallelism: false,
+  },
+}));
