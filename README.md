@@ -15,15 +15,15 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` to check
 
 ## Refreshing the catalog
 
-An authorized maintainer can refresh `data/catalog.json` from a local checkout of the private data producer outside Explorer. From the Explorer root, set `DATA_ROOT` to that checkout’s absolute path and run the producer’s build profile.
+An authorized maintainer can refresh `data/catalog.json` from a local checkout of the private data producer outside Explorer. From the Explorer root, set `DATA_ROOT` to that checkout’s absolute path and run Explorer’s catalog importer, which validates and copies `$DATA_ROOT/data/analysis/catalog.json` into `data/catalog.json`.
 
 ```sh
-node "$DATA_ROOT/scripts/consume-explorer.mjs" --target "$PWD" --profile build
+npm run import:catalog -- --source "$DATA_ROOT"
 npm run build
 npm run preview
 ```
 
-Restart the dev server after updating `data/catalog.json`. Only `data/catalog.json` is tracked in Git; all other files under `data/` remain ignored. The build validates schema version 4.2.0, public fields, recording URLs, playback bounds and totals. Missing or invalid data stops the production build. Corrections and analysis belong upstream.
+Restart the dev server after updating `data/catalog.json`. Only `data/catalog.json` is tracked in Git; all other files under `data/` remain ignored. The importer and build validate schema version 4.2.0, public fields, recording URLs, playback bounds and totals. Missing or invalid data stops the import or production build. Corrections and analysis belong upstream.
 
 **All fields in `data/catalog.json` are public.** Keep the producer private and publish only information intended for listeners. Never put access tokens, repository identifiers or other private files in the project or in `VITE_*` variables.
 
@@ -34,7 +34,7 @@ Restart the dev server after updating `data/catalog.json`. Only `data/catalog.js
 3. In the private data repository, ensure `CONSUMER_DISPATCH_TOKEN` has **Contents: Read and write** access on Explorer so completed data updates dispatch `love-live-data-updated` directly.
 
 - [Deploy to GitHub Pages](.github/workflows/deploy-pages.yml) runs on pushes to `main` and manual dispatch. It builds directly from the committed `data/catalog.json` without needing any producer secrets, then deploys `dist/` to the `github-pages` environment.
-- [Sync catalog data](.github/workflows/sync-catalog.yml) runs when the private producer dispatches `love-live-data-updated` after a data update (or via manual dispatch on `main`). It downloads only `data/catalog.json` from the producer using `LOVE_LIVE_DATA_TOKEN`. If `data/catalog.json` changed, it runs lint, tests and the production build, commits and pushes the updated `data/catalog.json` to `main`, and deploys `dist/` to GitHub Pages. A failed download, check or build leaves `main` and the live site unchanged.
+- [Sync catalog data](.github/workflows/sync-catalog.yml) runs when the private producer dispatches `love-live-data-updated` after a data update (or via manual dispatch on `main`). It downloads only `data/analysis/catalog.json` from the producer into `data/catalog.json` using `LOVE_LIVE_DATA_TOKEN`. If `data/catalog.json` changed, it runs lint, tests and the production build, commits and pushes the updated `data/catalog.json` to `main`, and deploys `dist/` to GitHub Pages. A failed download, check or build leaves `main` and the live site unchanged.
 
 ## Attribution
 

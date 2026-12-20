@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { catalogModule, validateCatalog } from "../scripts/catalog";
+import { importCatalog } from "../scripts/import-catalog";
 import { fixtureCatalog } from "./app-fixtures";
 
 function sample() {
@@ -53,5 +54,44 @@ describe("catalog import", () => {
     expect(() => validateCatalog(catalog)).toThrow("playback bounds");
     song.audioUrl = "https://example.invalid/private";
     expect(() => validateCatalog(catalog)).toThrow("wiki audio URL");
+  });
+
+  it("imports a validated catalog from canonical producer data/analysis/catalog.json", () => {
+    const producerRoot = mkdtempSync(join(tmpdir(), "producer-"));
+    try {
+      const producerFile = join(producerRoot, "data/analysis/catalog.json");
+      mkdirSync(join(producerRoot, "data/analysis"), { recursive: true });
+      const payload = JSON.stringify(sample(), null, 2);
+      writeFileSync(producerFile, payload);
+
+      const result = importCatalog({ source: producerRoot, targetRoot: root });
+      expect(result.sourceFile).toBe(producerFile);
+      expect(result.targetFile).toBe(file);
+      expect(readFileSync(file, "utf8")).toBe(payload);
+      expect(catalogModule("build", root)).toBe(file);
+    } finally {
+      rmSync(producerRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses invalid catalogs and symlinks without modifying an existing export", () => {
+    const producerRoot = mkdtempSync(join(tmpdir(), "producer-"));
+    try {
+      mkdirSync(join(root, "data"), { recursive: true });
+      const existing = JSON.stringify(sample());
+      writeFileSync(file, existing);
+
+      const badProducerFile = join(producerRoot, "data/analysis/catalog.json");
+      mkdirSync(join(producerRoot, "data/analysis"), { recursive: true });
+      writeFileSync(badProducerFile, JSON.stringify(fixtureCatalog));
+      expect(() => importCatalog({ source: producerRoot, targetRoot: root })).toThrow("production");
+      expect(readFileSync(file, "utf8")).toBe(existing);
+
+      const linkPath = join(producerRoot, "link.json");
+      symlinkSync(badProducerFile, linkPath);
+      expect(() => importCatalog({ source: linkPath, targetRoot: root })).toThrow("symlink");
+    } finally {
+      rmSync(producerRoot, { recursive: true, force: true });
+    }
   });
 });
