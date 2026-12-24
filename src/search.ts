@@ -1,4 +1,4 @@
-import type { CatalogCreator, CatalogSong } from "./types";
+import type { CatalogCreator, CatalogSeries, CatalogSong } from "./types";
 import type { Language } from "./i18n";
 
 export type CatalogFilterDimension = "all" | "artists" | "series" | "creators";
@@ -198,16 +198,11 @@ export function filterSongsByFacet(songs: CatalogSong[], filter: CatalogFacetFil
   return songs.filter((song) => songMatchesFacet(song, filter));
 }
 
-const titleCollator = new Intl.Collator(undefined, {
+export const titleCollator = new Intl.Collator(undefined, {
   sensitivity: "base",
   numeric: true,
   usage: "sort",
 });
-
-const seriesSortIndex = new Map(
-  seriesSortGroups.flatMap((group, index) => [group.japanese, group.english, ...group.aliases]
-    .map((value) => [normalizeSearchText(value), index] as const)),
-);
 
 interface FacetAccumulator {
   value: string;
@@ -219,7 +214,12 @@ export function facetOptions(
   songs: CatalogSong[],
   dimension: Exclude<CatalogFilterDimension, "all">,
   language: Language = "ja",
+  catalogSeries: readonly CatalogSeries[] = [],
 ): CatalogFacetOption[] {
+  const seriesOrder = new Map(
+    catalogSeries.flatMap(({ name, alias }, index) => [name, alias]
+      .map((value) => [normalizeSearchText(value), index] as const)),
+  );
   const options = new Set<FacetAccumulator>();
   const valueKeys = new Map<string, FacetAccumulator>();
 
@@ -255,8 +255,11 @@ export function facetOptions(
       const leftLabel = left.labels[language] ?? left.labels.ja ?? left.labels.en ?? left.value;
       const rightLabel = right.labels[language] ?? right.labels.ja ?? right.labels.en ?? right.value;
       if (dimension === "series") {
-        const leftOrder = seriesSortIndex.get(normalizeSearchText(leftLabel)) ?? seriesSortGroups.length;
-        const rightOrder = seriesSortIndex.get(normalizeSearchText(rightLabel)) ?? seriesSortGroups.length;
+        const orderOf = (option: FacetAccumulator) => [option.labels.ja, option.labels.en]
+          .map((label) => label ? seriesOrder.get(normalizeSearchText(label)) : undefined)
+          .find((index) => index !== undefined) ?? seriesOrder.size;
+        const leftOrder = orderOf(left);
+        const rightOrder = orderOf(right);
         if (leftOrder !== rightOrder) return leftOrder - rightOrder;
       }
 
@@ -274,11 +277,12 @@ export function facetOptions(
     }));
 }
 
+export function songTitle({ id, titles }: CatalogSong, language: Language): string {
+  return (language === "en" ? titles.en ?? titles.ja : titles.ja ?? titles.en) ?? id;
+}
+
 export function normalizedTitle(song: CatalogSong, language: Language = "ja"): string {
-  const title = language === "en"
-    ? song.titles.en ?? song.titles.ja ?? song.id
-    : song.titles.ja ?? song.titles.en ?? song.id;
-  return normalizeSearchText(title);
+  return normalizeSearchText(songTitle(song, language));
 }
 
 export function sortSongs(

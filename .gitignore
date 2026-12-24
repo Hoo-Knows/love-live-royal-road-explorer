@@ -13,11 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Local data files other than the public catalog export, caches, and audio
+# Local data files other than the public catalog export, and audio
 /data/*
 !/data/catalog.json
-.cache/
-*.part
 *.ogg
 *.mp3
 *.wav
@@ -27,6 +25,7 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+vite.config.local.*
 .vscode/
 .idea/
 *.swp

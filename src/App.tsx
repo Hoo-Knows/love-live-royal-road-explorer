@@ -1,6 +1,9 @@
-import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, memo, type MouseEvent, type RefObject, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { isPlaybackCue, useAudioMoment } from "./audio";
+import { CatalogCharts } from "./charts";
 import { formatDate, formatSeconds } from "./format";
+import { ToggleControl } from "./ToggleControl";
 import {
   facetOptions,
   filterSongs,
@@ -8,18 +11,116 @@ import {
   creatorNames,
   localizedNames,
   localizedSeriesNames,
+  songTitle,
   sortSongs,
 } from "./search";
-import type { CatalogFacetFilter, CatalogFilterDimension } from "./search";
-import { translations, type Language } from "./i18n";
+import type { CatalogFacetFilter, CatalogFacetOption } from "./search";
+import { countLabel, locale, progressionName, translations, type Language } from "./i18n";
 import {
-  buildCatalogStatistics,
-  rankStatistics,
-  type StatisticDimension,
-  type StatisticMetric,
-} from "./statistics";
-import type { CategoryStatistic } from "./statistics";
+  ALL_PROGRESSIONS,
+  countMatches,
+  songsForProgression,
+} from "./progressions";
 import type { Catalog, CatalogOccurrence, CatalogSong } from "./types";
+
+/** Tag per pattern ID: the progression when all are shown, plus any named variant. */
+interface MomentTags {
+  scoped: boolean;
+  names: ReadonlyMap<string, string>;
+}
+
+/**
+ * Taking focus from a playing moment would hand it to whole-song playback
+ * before the switch could stop it.
+ */
+function keepMomentFocus(event: MouseEvent) {
+  if (document.activeElement?.classList.contains("occurrence-button")) event.preventDefault();
+}
+
+/** Height hidden by the pinned progression switcher, plus a small gap. */
+function pinnedOffset(): number {
+  const switcher = document.querySelector(".progression-toggle");
+  if (!switcher) return 0;
+  return (Number.parseFloat(getComputedStyle(switcher).top) || 0) + switcher.getBoundingClientRect().height + 8;
+}
+
+/**
+ * Switching progression re-sorts the list and resizes the charts above it.
+ * Returns a function to call before a switch: when the open song is on screen,
+ * the page then scrolls with it so it stays where the listener was looking.
+ */
+function useKeepOpenSongInView(progression: string): () => void {
+  const previousTop = useRef<number | null>(null);
+  const openCard = () => document.querySelector(".song-card-expanded");
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Runs once the new progression's list is on the page.
+  useLayoutEffect(() => {
+    const top = previousTop.current;
+    previousTop.current = null;
+    const card = openCard();
+    if (top === null || !card) return;
+    const bounds = card.getBoundingClientRect();
+    const offset = pinnedOffset();
+    // With fewer moments the card can end above the old position; show its start.
+    const target = top + bounds.height < offset + 80 ? offset : top;
+    window.scrollBy(0, bounds.top - target);
+  }, [progression]);
+
+  return () => {
+    const bounds = openCard()?.getBoundingClientRect();
+    const visible = bounds && bounds.bottom > pinnedOffset() && bounds.top < window.innerHeight;
+    previousTop.current = visible ? bounds.top : null;
+  };
+}
+
+/** Scroll an element to just below the pinned progression switcher. */
+function scrollToElement(element: Element) {
+  window.scrollBy({
+    top: element.getBoundingClientRect().top - pinnedOffset(),
+    behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+}
+
+/** Phone button, shown once the top of the song list has scrolled out of view. */
+function BackToListButton({ listTop, label }: { listTop: RefObject<HTMLElement | null>; label: string }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!listTop.current || typeof IntersectionObserver === "undefined") return;
+    // Extending the area far below the screen leaves only "scrolled past" as not intersecting.
+    const observer = new IntersectionObserver(
+      (entries) => setVisible(!entries[entries.length - 1].isIntersecting),
+      { rootMargin: "0px 0px 10000000px 0px" },
+    );
+    observer.observe(listTop.current);
+    return () => observer.disconnect();
+  }, [listTop]);
+  if (!visible) return null;
+  return (
+    <button
+      type="button"
+      className="back-to-list"
+      aria-label={label}
+      // Taking focus from a playing moment would end its selection.
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={(event) => {
+        if (!listTop.current) return;
+        // The button disappears, so hand keyboard focus to the list.
+        if (document.activeElement === event.currentTarget) listTop.current.focus({ preventScroll: true });
+        scrollToElement(listTop.current);
+      }}
+    >
+      <span aria-hidden="true">↑</span>
+    </button>
+  );
+}
+
+/** Hard-edged bands of every credited series' official color, top to bottom. */
+function seriesStripe(song: CatalogSong, colors: ReadonlyMap<string, string>): string | undefined {
+  const bands = [...new Set(song.seriesNames.flatMap((name) => colors.get(name) ?? []))];
+  if (!bands.length) return undefined;
+  const size = 100 / bands.length;
+  return `linear-gradient(${bands.map((color, index) => `${color} ${index * size}% ${(index + 1) * size}%`).join(", ")})`;
+}
 
 function Metric({
   value,
@@ -34,154 +135,10 @@ function Metric({
 }) {
   return (
     <div className={`metric ${accent ? "metric-accent" : ""}`}>
-      <strong>{value.toLocaleString(language === "ja" ? "ja-JP" : "en-US")}</strong>
+      <strong>{value.toLocaleString(locale(language))}</strong>
       <span>{label}</span>
     </div>
   );
-}
-
-const StatisticsChart = memo(function StatisticsChart({
-  statistics,
-  metric,
-  dimension,
-  language,
-}: {
-  statistics: CategoryStatistic[];
-  metric: StatisticMetric;
-  dimension: StatisticDimension;
-  language: Language;
-}) {
-  const text = translations[language];
-  const rankedStatistics = rankStatistics(statistics, metric);
-  const maximum = rankedStatistics[0]?.[metric] ?? 0;
-  const isSongChart = metric === "matchingSongCount";
-  const title = isSongChart ? text.matchingSongs : text.occurrences;
-  const categoryLabel = dimension === "artists"
-    ? text.artist
-    : dimension === "series"
-      ? text.series
-      : text.creator;
-  const hasOverflow = rankedStatistics.length > 10;
-  const chartId = `${dimension}-${metric}-chart`;
-
-  return (
-    <article className="statistics-chart" aria-labelledby={`${chartId}-title`}>
-      <div className="statistics-chart-heading">
-        <div>
-          <h3 id={`${chartId}-title`}>{title}</h3>
-        </div>
-      </div>
-      <section
-        key={dimension}
-        className={`statistics-scroll ${hasOverflow ? "statistics-scroll-overflow" : ""}`}
-        aria-label={`${title} ${text.chartBy} ${categoryLabel}`}
-        tabIndex={hasOverflow ? 0 : undefined}
-      >
-        <ol className="statistics-list">
-          {rankedStatistics.map((statistic, index) => {
-            const value = statistic[metric];
-            return (
-              <li className="statistics-row" key={statistic.id ?? statistic.name}>
-                <span className="statistics-rank" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div className="statistics-entry">
-                  <div className="statistics-entry-copy">
-                    <span className="statistics-name">{statistic.name}</span>
-                    <strong>{value.toLocaleString(language === "ja" ? "ja-JP" : "en-US")}</strong>
-                  </div>
-                  <div className="statistics-bar-track" aria-hidden="true">
-                    <span
-                      className="statistics-bar"
-                      style={{ width: maximum ? `${(value / maximum) * 100}%` : "0%" }}
-                    />
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    </article>
-  );
-});
-
-const CatalogStatisticsSection = memo(function CatalogStatisticsSection({
-  songs,
-  language,
-}: {
-  songs: CatalogSong[];
-  language: Language;
-}) {
-  const text = translations[language];
-  const [dimension, setDimension] = useState<StatisticDimension>("artists");
-  const deferredDimension = useDeferredValue(dimension);
-  const statistics = useMemo(() => buildCatalogStatistics(songs, language), [songs, language]);
-  const visibleStatistics = statistics[deferredDimension];
-  const isRefreshing = deferredDimension !== dimension;
-
-  return (
-    <section className="statistics-section" aria-labelledby="statistics-heading">
-      <div className="statistics-section-heading">
-        <div>
-          <h2 id="statistics-heading">{text.leaderboard}</h2>
-        </div>
-        <fieldset className="toggle-control statistics-toggle">
-          <legend className="sr-only">{text.groupStatisticsBy}</legend>
-          <span className="toggle-label" aria-hidden="true">{text.groupStatisticsBy}</span>
-          <button
-            type="button"
-            className={dimension === "artists" ? "statistics-toggle-active" : ""}
-            aria-pressed={dimension === "artists"}
-            onClick={() => setDimension("artists")}
-          >
-            {text.artistsButton}
-          </button>
-          <button
-            type="button"
-            className={dimension === "series" ? "statistics-toggle-active" : ""}
-            aria-pressed={dimension === "series"}
-            onClick={() => setDimension("series")}
-          >
-            {text.seriesButton}
-          </button>
-          <button
-            type="button"
-            className={dimension === "creators" ? "statistics-toggle-active" : ""}
-            aria-pressed={dimension === "creators"}
-            onClick={() => setDimension("creators")}
-          >
-            {text.creatorsButton}
-          </button>
-        </fieldset>
-      </div>
-
-      <div className="statistics-grid" aria-busy={isRefreshing}>
-        <StatisticsChart
-          statistics={visibleStatistics}
-          metric="matchingSongCount"
-          dimension={deferredDimension}
-          language={language}
-        />
-        <StatisticsChart
-          statistics={visibleStatistics}
-          metric="occurrenceCount"
-          dimension={deferredDimension}
-          language={language}
-        />
-      </div>
-    </section>
-  );
-});
-
-function StatusPill({ status, language }: { status: CatalogSong["status"]; language: Language }) {
-  const text = translations[language];
-  const labels = {
-    analyzed: text.analyzed,
-    unavailable: text.noAudio,
-    failed: text.needsReview,
-  } as const;
-  return <span className={`status status-${status}`}>{labels[status]}</span>;
 }
 
 function OccurrenceButton({
@@ -191,17 +148,20 @@ function OccurrenceButton({
   activeChordIndex,
   onSelect,
   onFocusLeave,
+  momentTags,
   language,
 }: {
   occurrence: CatalogOccurrence;
   disabled: boolean;
   selected: boolean;
-  activeChordIndex: number | null;
+  activeChordIndex: number;
   onSelect: () => void;
   onFocusLeave: () => void;
+  momentTags: MomentTags;
   language: Language;
 }) {
   const text = translations[language];
+  const tags = [...new Set(occurrence.patternIds.map((id) => momentTags.names.get(id)).filter(Boolean))];
   const chordEntries = occurrence.chordLabels.map((label, position) => ({
     key: `${occurrence.id}-chord-${position}`,
     label,
@@ -211,7 +171,11 @@ function OccurrenceButton({
   return (
     <button
       type="button"
-      className={`occurrence-button ${selected ? "occurrence-selected" : ""}`}
+      className={[
+        "occurrence-button",
+        occurrence.chordLabels.length >= 6 ? "occurrence-long" : "",
+        selected ? "occurrence-selected" : "",
+      ].filter(Boolean).join(" ")}
       disabled={disabled}
       onClick={onSelect}
       onBlur={() => {
@@ -221,6 +185,7 @@ function OccurrenceButton({
     >
       <span className="occurrence-time">{formatSeconds(occurrence.exactStartSeconds)}</span>
       <span className="occurrence-copy">
+        {tags.map((tag) => <span className="progression-tag" key={tag}>{tag}</span>)}
         <span className="occurrence-pattern">
           {occurrenceLabel}
           {occurrence.provenance === "manual" ? <span className="manual-tag">{text.reviewed}</span> : null}
@@ -235,13 +200,13 @@ function OccurrenceButton({
               <span
                 className={[
                   "occurrence-chord",
-                  entry.position === occurrence.passingChordIndex ? "passing-chord" : "",
+                  occurrence.passingChordIndices.includes(entry.position) ? "passing-chord" : "",
                   entry.position === activeChordIndex ? "occurrence-chord-active" : "",
                 ].filter(Boolean).join(" ")}
               >
                 {entry.label}
               </span>
-              {entry.position === occurrence.passingChordIndex ? <span className="passing-tag">{text.passingChord}</span> : null}
+              {occurrence.passingChordIndices.includes(entry.position) ? <span className="passing-tag">{text.passingChord}</span> : null}
             </span>
           ))}
         </span>
@@ -251,67 +216,37 @@ function OccurrenceButton({
   );
 }
 
-function chordIndexAtTime(
-  occurrence: CatalogOccurrence,
-  playbackTime: number | null,
-  isPlaying: boolean,
-): number | null {
-  if (!isPlaying || playbackTime === null) return null;
-  const index = occurrence.chordBounds.findIndex(
-    ({ startSeconds, endSeconds }) => playbackTime >= startSeconds && playbackTime < endSeconds,
-  );
-  return index === -1 ? null : index;
-}
-
-function isOccurrenceActiveAtTime(occurrence: CatalogOccurrence, playbackTime: number | null): boolean {
-  return playbackTime !== null
-    && playbackTime >= occurrence.exactStartSeconds
-    && playbackTime < occurrence.exactEndSeconds;
+function chordIndexAtTime(occurrence: CatalogOccurrence, seconds: number): number {
+  return occurrence.chordBounds.findIndex(({ startSeconds, endSeconds }) => seconds >= startSeconds && seconds < endSeconds);
 }
 
 function SongPlayer({
   song,
+  momentTags,
   language,
   onAccentChange,
 }: {
   song: CatalogSong;
+  momentTags: MomentTags;
   language: Language;
   onAccentChange: (active: boolean) => void;
 }) {
   const text = translations[language];
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [playbackTime, setPlaybackTime] = useState<number | null>(null);
-  const audio = useAudioMoment(song, audioRef, {
-    onPlaybackStop: () => onAccentChange(false),
-    onUserPlaybackControl: () => onAccentChange(false),
-    onPlaybackTimeChange: setPlaybackTime,
-  }, text);
-  const capturePlaybackTime = (element: HTMLAudioElement) => {
-    setPlaybackTime(Number.isFinite(element.currentTime) ? element.currentTime : null);
-  };
-  const date = formatDate(song.releaseDate, language === "ja" ? "ja-JP" : "en-US");
-  const occurrences = song.occurrences;
-  const occurrenceCount = song.occurrenceCount;
-  const selectedOccurrence = audio.selectedOccurrenceId
-    ? occurrences.find(({ id }) => id === audio.selectedOccurrenceId) ?? null
-    : null;
-  const highlightedOccurrences = audio.playbackMode === "moment"
-    ? selectedOccurrence
-      ? [{ occurrence: selectedOccurrence, chordIndex: chordIndexAtTime(selectedOccurrence, playbackTime, audio.isPlaying) }]
-      : []
+  const audio = useAudioMoment(song, audioRef, onAccentChange);
+  const { occurrences, occurrenceCount } = song;
+  const date = formatDate(song.releaseDate, locale(language));
+  const highlighted = occurrences.filter((occurrence) => audio.playbackMode === "moment"
+    ? occurrence.id === audio.selectedOccurrenceId
     : audio.playbackMode === "song" && audio.isPlaying
-      ? occurrences.flatMap((occurrence) => {
-          if (!isOccurrenceActiveAtTime(occurrence, playbackTime)) return [];
-          return [{ occurrence, chordIndex: chordIndexAtTime(occurrence, playbackTime, true) }];
-        })
-      : [];
-  const activeChordByOccurrenceId = new Map(
-    highlightedOccurrences.map(({ occurrence, chordIndex }) => [occurrence.id, chordIndex]),
-  );
-  const cueChord = highlightedOccurrences.find(({ occurrence }) => isPlaybackCue(song, occurrence))?.chordIndex;
+      && audio.playbackTime >= occurrence.exactStartSeconds
+      && audio.playbackTime < occurrence.exactEndSeconds);
+  const activeChords = new Map(highlighted.map((occurrence) =>
+    [occurrence.id, audio.isPlaying ? chordIndexAtTime(occurrence, audio.playbackTime) : -1]));
+  const cueStarted = highlighted.some((occurrence) => activeChords.get(occurrence.id) === 0 && isPlaybackCue(song, occurrence));
   useEffect(() => {
-    if (cueChord === 0) onAccentChange(true);
-  }, [cueChord, onAccentChange]);
+    if (cueStarted) onAccentChange(true);
+  }, [cueStarted, onAccentChange]);
 
   if (song.status !== "analyzed" || !song.audioUrl) {
     return (
@@ -344,47 +279,26 @@ function SongPlayer({
               ? audio.playbackMode === "moment" ? text.playingSelectedMoment : text.playingSong
               : text.audioReady}</span>
         </div>
-        {/* biome-ignore lint/a11y/useMediaCaption: The source is instrumental music; chord labels and moment controls provide the available text alternative. */}
         <audio
           ref={audioRef}
           className="audio-control"
           controls
           preload="metadata"
-          src={audio.source ?? undefined}
-          onLoadedMetadata={(event) => {
-            audio.markMetadataReady();
-            capturePlaybackTime(event.currentTarget);
-          }}
-          onError={audio.handleAudioError}
-          onPlay={(event) => {
-            capturePlaybackTime(event.currentTarget);
-            audio.handleAudioPlay();
-          }}
-          onPause={(event) => {
-            capturePlaybackTime(event.currentTarget);
-            audio.handleAudioPause();
-          }}
-          onSeeking={(event) => {
-            capturePlaybackTime(event.currentTarget);
-            audio.handleAudioSeeking();
-          }}
-          onTimeUpdate={(event) => capturePlaybackTime(event.currentTarget)}
-          aria-label={`${text.audioPreviewFor} ${language === "en"
-            ? song.titles.en ?? song.titles.ja ?? song.id
-            : song.titles.ja ?? song.titles.en ?? song.id}`}
+          {...audio.audioProps}
+          aria-label={`${text.audioPreviewFor} ${songTitle(song, language)}`}
         />
       </div>
 
-      {audio.errorMessage ? (
+      {audio.error ? (
         <div className={`audio-message ${audio.loadState === "error" ? "audio-message-error" : ""}`} role="status">
-          <span>{audio.errorMessage}</span>{" "}
+          <span>{text[audio.error]}</span>{" "}
           <a href={song.audioUrl} target="_blank" rel="noreferrer">{text.openOriginalWikiAudio}</a>
         </div>
       ) : null}
 
       <div className="occurrence-heading">
         <div>
-          <h4>{occurrenceCount} {occurrenceCount === 1 ? text.occurrence : text.occurrences}</h4>
+          <h4>{occurrenceCount} {countLabel(occurrenceCount, "occurrence", language)}</h4>
         </div>
         <span className="padding-note">{text.paddingNote}</span>
       </div>
@@ -394,23 +308,18 @@ function SongPlayer({
             <OccurrenceButton
               key={occurrence.id}
               occurrence={occurrence}
-              disabled={!audio.metadataReady || audio.loadState === "loading" || audio.loadState === "error"}
-              selected={activeChordByOccurrenceId.has(occurrence.id)}
-              activeChordIndex={activeChordByOccurrenceId.get(occurrence.id) ?? null}
+              disabled={!audio.metadataReady || audio.loadState === "error"}
+              selected={activeChords.has(occurrence.id)}
+              activeChordIndex={activeChords.get(occurrence.id) ?? -1}
               onFocusLeave={audio.clearMomentSelection}
-              onSelect={() => {
-                onAccentChange(false);
-                audio.selectOccurrence(occurrence);
-                if (audioRef.current) {
-                  capturePlaybackTime(audioRef.current);
-                }
-              }}
+              onSelect={() => audio.selectOccurrence(occurrence)}
+              momentTags={momentTags}
               language={language}
             />
           ))}
         </div>
       ) : (
-        <p className="empty-occurrences">{text.noMatch}</p>
+        <p className="empty-occurrences">{momentTags.scoped ? text.noMatchForProgression : text.noMatch}</p>
       )}
     </div>
   );
@@ -421,22 +330,20 @@ const SongRow = memo(function SongRow({
   expanded,
   onToggle,
   onAccentChange,
+  momentTags,
+  stripe,
   language,
 }: {
   song: CatalogSong;
   expanded: boolean;
   onToggle: (songId: string) => void;
   onAccentChange: (active: boolean) => void;
+  momentTags: MomentTags;
+  stripe: string | undefined;
   language: Language;
 }) {
-  const primaryTitle = language === "en"
-    ? song.titles.en ?? song.titles.ja ?? song.id
-    : song.titles.ja ?? song.titles.en ?? song.id;
-  const subtitle = language === "en"
-    && song.titles.ja
-    && song.titles.ja !== primaryTitle
-    ? song.titles.ja
-    : null;
+  const primaryTitle = songTitle(song, language);
+  const subtitle = language === "en" && song.titles.ja !== primaryTitle ? song.titles.ja : null;
   const occurrenceCount = song.occurrenceCount;
   const metadata = [
     { key: "artists", value: localizedNames(song.artistNames, song.artistAliases, language).join(", ") },
@@ -445,7 +352,10 @@ const SongRow = memo(function SongRow({
   ].filter(({ value }) => Boolean(value));
 
   return (
-    <li className={`song-card ${expanded ? "song-card-expanded" : ""}`}>
+    <li
+      className={`song-card ${expanded ? "song-card-expanded" : ""}`}
+      style={stripe ? { "--stripe": stripe } as CSSProperties : undefined}
+    >
       <button
         type="button"
         className="song-summary"
@@ -459,17 +369,24 @@ const SongRow = memo(function SongRow({
           {subtitle ? <span className="song-subtitle">{subtitle}</span> : null}
           <span className="song-meta">{metadata.map((item) => <span key={item.key}>{item.value}</span>)}</span>
         </span>
-        <span className="song-count">
-          <strong>{occurrenceCount}</strong>
-          <span>{occurrenceCount === 1 ? translations[language].occurrence : translations[language].occurrences}</span>
-        </span>
-        <StatusPill status={song.status} language={language} />
+        {song.status === "analyzed" ? (
+          <span className="song-count">
+            <strong>{occurrenceCount}</strong>
+            <span>{countLabel(occurrenceCount, "occurrence", language)}</span>
+          </span>
+        ) : (
+          <span className={`status status-${song.status}`}>
+            {song.status === "unavailable" ? translations[language].noAudio : translations[language].needsReview}
+          </span>
+        )}
         <span className={`expand-icon ${expanded ? "expand-icon-open" : ""}`} aria-hidden="true">↓</span>
       </button>
       {expanded ? (
         <div id={`song-detail-${song.id}`} className="song-detail-region">
           <SongPlayer
+            key={song.audioUrl}
             song={song}
+            momentTags={momentTags}
             language={language}
             onAccentChange={onAccentChange}
           />
@@ -480,98 +397,51 @@ const SongRow = memo(function SongRow({
 });
 
 const CatalogFacetControls = memo(function CatalogFacetControls({
-  songs,
   filter,
+  options,
   onChange,
   language,
   sortMode,
   onSortModeChange,
 }: {
-  songs: CatalogSong[];
   filter: CatalogFacetFilter;
+  options: CatalogFacetOption[];
   onChange: (nextFilter: CatalogFacetFilter) => void;
   language: Language;
   sortMode: "occurrences" | "title";
   onSortModeChange: (nextSortMode: "occurrences" | "title") => void;
 }) {
   const text = translations[language];
-  const options = useMemo(
-    () => filter.dimension === "all" ? [] : facetOptions(songs, filter.dimension, language),
-    [songs, filter.dimension, language],
-  );
   const facetLabel = filter.dimension === "artists"
     ? text.artists
     : filter.dimension === "series"
       ? text.series
       : text.creators;
 
-  const selectDimension = (dimension: CatalogFilterDimension) => {
-    onChange({ dimension, value: null });
-  };
-
   return (
     <div className="catalog-filters">
       <div className="catalog-toggle-row">
-        <fieldset className="toggle-control filter-control">
-          <legend className="sr-only">{text.filterBy}</legend>
-          <span className="toggle-label" aria-hidden="true">{text.filterBy}</span>
-          <button
-            type="button"
-            className={filter.dimension === "all" ? "filter-active" : ""}
-            aria-pressed={filter.dimension === "all"}
-            onClick={() => selectDimension("all")}
-          >
-            {text.allSongs}
-          </button>
-          <button
-            type="button"
-            className={filter.dimension === "artists" ? "filter-active" : ""}
-            aria-label={text.filterCatalogByArtists}
-            aria-pressed={filter.dimension === "artists"}
-            onClick={() => selectDimension("artists")}
-          >
-            {text.artistsButton}
-          </button>
-          <button
-            type="button"
-            className={filter.dimension === "series" ? "filter-active" : ""}
-            aria-label={text.filterCatalogBySeries}
-            aria-pressed={filter.dimension === "series"}
-            onClick={() => selectDimension("series")}
-          >
-            {text.seriesButton}
-          </button>
-          <button
-            type="button"
-            className={filter.dimension === "creators" ? "filter-active" : ""}
-            aria-label={text.filterCatalogByCreators}
-            aria-pressed={filter.dimension === "creators"}
-            onClick={() => selectDimension("creators")}
-          >
-            {text.creatorsButton}
-          </button>
-        </fieldset>
-
-        <fieldset className="toggle-control sort-control">
-          <legend className="sr-only">{text.sortSongs}</legend>
-          <span className="toggle-label" aria-hidden="true">{text.sort}</span>
-          <button
-            type="button"
-            className={sortMode === "occurrences" ? "sort-active" : ""}
-            aria-pressed={sortMode === "occurrences"}
-            onClick={() => onSortModeChange("occurrences")}
-          >
-            {text.moments}
-          </button>
-          <button
-            type="button"
-            className={sortMode === "title" ? "sort-active" : ""}
-            aria-pressed={sortMode === "title"}
-            onClick={() => onSortModeChange("title")}
-          >
-            {text.titleAZ}
-          </button>
-        </fieldset>
+        <ToggleControl
+          className="filter-control"
+          legend={text.filterBy}
+          label={text.filterBy}
+          options={[
+            { id: "all", label: text.allSongs },
+            { id: "artists", label: text.artistsButton, ariaLabel: text.filterCatalogByArtists },
+            { id: "series", label: text.seriesButton, ariaLabel: text.filterCatalogBySeries },
+            { id: "creators", label: text.creatorsButton, ariaLabel: text.filterCatalogByCreators },
+          ]}
+          selected={filter.dimension}
+          onSelect={(dimension) => onChange({ dimension, value: null })}
+        />
+        <ToggleControl
+          className="sort-control"
+          legend={text.sortSongs}
+          label={text.sort}
+          options={[{ id: "occurrences", label: text.moments }, { id: "title", label: text.titleAZ }]}
+          selected={sortMode}
+          onSelect={onSortModeChange}
+        />
       </div>
 
       {filter.dimension !== "all" ? (
@@ -613,55 +483,84 @@ export default function App({ catalog }: { catalog: Catalog }) {
   const [catalogFilter, setCatalogFilter] = useState<CatalogFacetFilter>({ dimension: "all", value: null });
   const [expandedSongId, setExpandedSongId] = useState<string | null>(null);
   const [orangeHighlights, setOrangeHighlights] = useState(false);
+  // The catalog lists Royal Road first.
+  const [progression, setProgression] = useState(catalog.progressions[0].id);
   const text = translations[language];
   const deferredQuery = useDeferredValue(query);
   const deferredSortMode = useDeferredValue(sortMode);
   const deferredCatalogFilter = useDeferredValue(catalogFilter);
+  const deferredProgression = useDeferredValue(progression);
+  const rememberOpenSong = useKeepOpenSongInView(deferredProgression);
+  const progressionSongs = useMemo(
+    () => songsForProgression(catalog.songs, catalog.patterns, deferredProgression),
+    [catalog.songs, catalog.patterns, deferredProgression],
+  );
+  const matchTotals = useMemo(
+    () => deferredProgression === ALL_PROGRESSIONS ? catalog.metrics : countMatches(progressionSongs),
+    [catalog.metrics, deferredProgression, progressionSongs],
+  );
+  const momentTags = useMemo((): MomentTags => {
+    const scoped = deferredProgression !== ALL_PROGRESSIONS;
+    const progressionNames = new Map(catalog.progressions.map((entry) => [entry.id, progressionName(entry, language)]));
+    const names = new Map(catalog.patterns.map(({ id, progressionId }) => [id, [
+      scoped ? "" : progressionNames.get(progressionId),
+      translations[language].variantNames[id],
+    ].filter(Boolean).join(" · ")]));
+    return { scoped, names };
+  }, [catalog.patterns, catalog.progressions, deferredProgression, language]);
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = text.royalRoad.replaceAll("\n", " ");
-  }, [language, text.royalRoad]);
+    document.title = text.siteName.replaceAll("\n", "");
+  }, [language, text.siteName]);
 
   const visibleSongs = useMemo(
     () => sortSongs(
-      filterSongsByFacet(filterSongs(catalog.songs, deferredQuery), deferredCatalogFilter),
+      filterSongsByFacet(filterSongs(progressionSongs, deferredQuery), deferredCatalogFilter),
       deferredSortMode,
       language,
     ),
-    [catalog.songs, deferredCatalogFilter, deferredQuery, deferredSortMode, language],
+    [progressionSongs, deferredCatalogFilter, deferredQuery, deferredSortMode, language],
   );
 
+  const seriesColors = useMemo(
+    () => new Map(catalog.series.flatMap(({ name, color }) => color ? [[name, color] as const] : [])),
+    [catalog.series],
+  );
+
+  const resultsRef = useRef<HTMLDivElement>(null);
+  /** Filter the list from a chart and bring it into view. */
+  const showSongs = useCallback((filter: CatalogFacetFilter) => {
+    // The filter options open above the results, so place them before measuring.
+    flushSync(() => {
+      setQuery("");
+      setCatalogFilter(filter);
+    });
+    const results = resultsRef.current;
+    if (!results) return;
+    results.focus({ preventScroll: true });
+    scrollToElement(results);
+  }, []);
+
   const toggleSong = useCallback((songId: string) => {
-    setOrangeHighlights(false);
     setExpandedSongId((current) => current === songId ? null : songId);
   }, []);
 
-  useEffect(() => {
-    if (!orangeHighlights || !expandedSongId) return;
-    const expandedSong = catalog.songs.find((song) => song.id === expandedSongId);
-    if (expandedSong?.status !== "analyzed" || !expandedSong.audioUrl) {
-      setOrangeHighlights(false);
-      return;
-    }
-    if (visibleSongs.some((song) => song.id === expandedSongId)) return;
-    setOrangeHighlights(false);
-  }, [catalog.songs, expandedSongId, orangeHighlights, visibleSongs]);
-
   const isCatalogRefreshing = query !== deferredQuery
     || sortMode !== deferredSortMode
-    || catalogFilter !== deferredCatalogFilter;
-  const selectedFilter = catalogFilter.value && catalogFilter.dimension !== "all"
-    ? `${catalogFilter.dimension === "artists"
-      ? text.artist
-      : catalogFilter.dimension === "series"
-        ? text.series
-        : text.creator}: ${facetOptions(
-      catalog.songs,
-      catalogFilter.dimension,
-      language,
-    ).find((option) => option.value === catalogFilter.value)?.label ?? catalogFilter.value}`
-    : null;
+    || catalogFilter !== deferredCatalogFilter
+    || progression !== deferredProgression;
+  const filterLabel = {
+    all: "",
+    artists: text.artist,
+    series: text.seriesButton,
+    creators: text.creatorsButton,
+  }[catalogFilter.dimension];
+  const filterOptions = useMemo(
+    () => catalogFilter.dimension === "all" ? [] : facetOptions(catalog.songs, catalogFilter.dimension, language, catalog.series),
+    [catalog.songs, catalog.series, catalogFilter.dimension, language],
+  );
+  const selectedOption = filterOptions.find(({ value }) => value === catalogFilter.value);
   const clearCatalogView = useCallback(() => {
     setQuery("");
     setCatalogFilter({ dimension: "all", value: null });
@@ -671,56 +570,55 @@ export default function App({ catalog }: { catalog: Catalog }) {
     <div className={`app-shell ${orangeHighlights ? "app-shell-orange-highlights" : ""}`} lang={language}>
       <main>
         <section className="hero" aria-labelledby="page-title">
-          <fieldset className="toggle-control language-toggle">
-            <legend className="sr-only">{text.language}</legend>
-            <button
-              type="button"
-              className={language === "en" ? "language-toggle-active" : ""}
-              aria-pressed={language === "en"}
-              onClick={() => setLanguage("en")}
-            >
-              {text.english}
-            </button>
-            <button
-              type="button"
-              className={language === "ja" ? "language-toggle-active" : ""}
-              aria-pressed={language === "ja"}
-              onClick={() => setLanguage("ja")}
-            >
-              {text.japanese}
-            </button>
-          </fieldset>
+          <ToggleControl
+            className="language-toggle"
+            legend={text.language}
+            options={[{ id: "en", label: text.english }, { id: "ja", label: text.japanese }]}
+            selected={language}
+            onSelect={setLanguage}
+          />
           <div className="hero-copy">
-            <h1 id="page-title" aria-label={text.royalRoad.replaceAll("\n", " ")}>
-              {text.royalRoad.split("\n").map((line, index) => (
-                <Fragment key={line}>
-                  {index > 0 ? <br /> : null}
-                  {line}
-                </Fragment>
-              ))}
+            <h1 id="page-title">
+              {text.siteName.split("\n").map((part) => <span key={part}>{part}</span>)}
             </h1>
             <p className="hero-blurb">{text.appBlurb}</p>
           </div>
         </section>
 
+        <ToggleControl
+          className="progression-toggle"
+          legend={text.chordProgression}
+          label={text.chordProgression}
+          options={[
+            ...catalog.progressions.map((entry) => ({ id: entry.id, label: progressionName(entry, language) })),
+            { id: ALL_PROGRESSIONS, label: text.allProgressions },
+          ]}
+          selected={progression}
+          onMouseDown={keepMomentFocus}
+          onSelect={(progressionId) => {
+            rememberOpenSong();
+            setProgression(progressionId);
+          }}
+        />
+
         <section className="metrics" aria-label={text.catalogTotals}>
-          <Metric value={catalog.metrics.matchingSongCount} label={text.matchingSongsMetric} accent language={language} />
-          <Metric value={catalog.metrics.totalOccurrenceCount} label={text.uniqueMomentsMetric} accent language={language} />
+          <Metric value={matchTotals.matchingSongCount} label={text.matchingSongsMetric} accent language={language} />
+          <Metric value={matchTotals.totalOccurrenceCount} label={text.uniqueMomentsMetric} accent language={language} />
           <Metric value={catalog.metrics.analyzedSongCount} label={text.analyzedSongsMetric} language={language} />
           <Metric value={catalog.metrics.catalogSongCount} label={text.catalogTotalMetric} language={language} />
-          <Metric value={catalog.metrics.unavailableSongCount} label={text.withoutAudioMetric} language={language} />
-          <Metric value={catalog.metrics.failedSongCount} label={text.needsReviewMetric} language={language} />
         </section>
 
-        <CatalogStatisticsSection songs={catalog.songs} language={language} />
+        <CatalogCharts
+          catalog={catalog}
+          songs={progressionSongs}
+          selected={deferredProgression}
+          onSelect={showSongs}
+          language={language}
+        />
 
         <section className="catalog-section" aria-labelledby="catalog-heading">
-          <div className="section-heading">
-            <div className="section-heading-copy">
-              <h2 id="catalog-heading">{text.songCatalog}</h2>
-              <p className="section-blurb">{text.catalogInstruction}</p>
-            </div>
-          </div>
+          <h2 id="catalog-heading">{text.songCatalog}</h2>
+          <p className="section-blurb">{text.catalogInstruction}</p>
 
           <div className="toolbar">
             <label className="search-box">
@@ -738,17 +636,17 @@ export default function App({ catalog }: { catalog: Catalog }) {
           </div>
 
           <CatalogFacetControls
-            songs={catalog.songs}
             filter={catalogFilter}
+            options={filterOptions}
             onChange={setCatalogFilter}
             language={language}
             sortMode={sortMode}
             onSortModeChange={setSortMode}
           />
 
-          <div className="results-line" aria-live="polite" aria-busy={isCatalogRefreshing}>
-            <span><strong>{visibleSongs.length}</strong> {visibleSongs.length === 1 ? text.song : text.songs}</span>
-            {selectedFilter ? <span>{text.filteredTo} {selectedFilter}</span> : null}
+          <div className="results-line" ref={resultsRef} tabIndex={-1} aria-live="polite" aria-busy={isCatalogRefreshing}>
+            <span><strong>{visibleSongs.length}</strong> {countLabel(visibleSongs.length, "song", language)}</span>
+            {selectedOption ? <span>{`${filterLabel}${language === "ja" ? "：" : ": "}${selectedOption.label}`}</span> : null}
           </div>
 
           {catalog.isFixture ? (
@@ -767,6 +665,8 @@ export default function App({ catalog }: { catalog: Catalog }) {
                   expanded={expandedSongId === song.id}
                   onToggle={toggleSong}
                   onAccentChange={setOrangeHighlights}
+                  momentTags={momentTags}
+                  stripe={seriesStripe(song, seriesColors)}
                   language={language}
                 />
               ))}
@@ -781,6 +681,8 @@ export default function App({ catalog }: { catalog: Catalog }) {
           )}
         </section>
       </main>
+
+      <BackToListButton listTop={resultsRef} label={text.backToList} />
 
       <footer className="site-footer">
         <div className="footer-main">

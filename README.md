@@ -1,6 +1,26 @@
-# Love Live Royal Road Explorer
+# Love Live Chord Progression Explorer
 
-Search Love Live songs in English or Japanese, compare artists, series and composers, and jump to the exact moments where the music follows `IV–V–iii–vi` or `IV–V–III–vi`. The static site uses a precomputed catalog. It fetches audio from the wiki only when you expand a song.
+Search Love Live songs in English or Japanese, compare series and release years, and jump to the exact moments where the music follows a familiar chord progression. The static site uses a precomputed catalog. It fetches audio from the wiki only when you expand a song.
+
+## Progressions
+
+| Progression | Patterns |
+| --- | --- |
+| Royal Road (王道進行) | `IV–V–iii–vi`, `IV–V–III–vi` |
+| Marusa (丸サ進行) | `IV–III–vi–v–I` (Just the Two of Us, 43651), `IV–III–vi–v` (4365), the same two with a major or dominant `V`, `IV–III–vi–I` (Marunouchi, 4361), `IV–III–vi` (436) |
+| Komuro (小室進行) | `vi–IV–V–I` |
+| 4561 / Hopscotch (4561進行) | `IV–V–vi–I` |
+| Canon (カノン進行) | `I–V–vi–(iii, V or I)–IV–(I or iii)–(IV or ii)–V`, or its first six chords `I–V–vi–(iii, V or I)–IV–I` |
+
+A pattern has three, four, five, six or eight anchor chords, and a match may include short passing chords between them. The switcher above the totals opens on Royal Road, ends with All progressions and stays pinned while you scroll. Choosing a progression updates the match totals, series and creator charts, song counts, sort order and listed moments. Under All, each moment is tagged with its progression. Marusa moments also name their variant. The producer lists each moment once under its longest matching variant and resolves moments claimed by multiple progressions to one progression. Canon phrases may contain other progressions.
+
+## Charts
+
+One chart ranks each series and another every composer and arranger, for the selected progression. Click a name to jump to its songs. A third chart follows every progression by release year. Each chart has its own toggle between occurrences, average occurrences per analyzed song, and matching songs. Creators with fewer than five analyzed songs are listed last in the per-song view, without a rank. Hover, drag or use the arrow keys to read a year, or open the table below it.
+
+## Listening
+
+Expanding a song downloads its recording from the wiki. Choosing a moment starts playback 0.3 seconds before it, highlights the current chord and keeps playing after it ends. The audio controls play the whole song and highlight every moment as it passes. Most recordings are Ogg Vorbis, which needs Safari 18.4 or newer on Apple devices.
 
 ## Local development
 
@@ -23,7 +43,7 @@ npm run build
 npm run preview
 ```
 
-Restart the dev server after updating `data/catalog.json`. Only `data/catalog.json` is tracked in Git; all other files under `data/` remain ignored. The importer and build validate schema version 4.2.0, public fields, recording URLs, playback bounds and totals. Missing or invalid data stops the import or production build. Corrections and analysis belong upstream.
+Restart the dev server after updating `data/catalog.json`. Only `data/catalog.json` is tracked in Git; all other files under `data/` remain ignored. The importer and build validate schema version 6.1.0, progression and pattern references, chord counts, public fields, recording URLs, playback bounds and totals. Missing or invalid data stops the import or production build. Corrections and analysis belong upstream.
 
 **All fields in `data/catalog.json` are public.** Keep the producer private and publish only information intended for listeners. Never put access tokens, repository identifiers or other private files in the project or in `VITE_*` variables.
 

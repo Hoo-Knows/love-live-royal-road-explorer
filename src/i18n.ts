@@ -1,248 +1,233 @@
+import type { CatalogProgression } from "./types";
+
 export type Language = "en" | "ja";
 
-export interface UiText {
-  language: string;
-  english: string;
-  japanese: string;
-  royalRoad: string;
-  appBlurb: string;
-  matchingSongsMetric: string;
-  uniqueMomentsMetric: string;
-  analyzedSongsMetric: string;
-  catalogTotalMetric: string;
-  withoutAudioMetric: string;
-  needsReviewMetric: string;
-  catalogTotals: string;
-  leaderboard: string;
-  groupStatisticsBy: string;
-  chartBy: string;
-  filterSongsBy: string;
-  artistsButton: string;
-  seriesButton: string;
-  creatorsButton: string;
-  allCreators: string;
-  creator: string;
-  creators: string;
-  series: string;
-  matchingSongs: string;
-  occurrences: string;
-  artist: string;
-  artists: string;
-  analyzed: string;
-  noAudio: string;
-  needsReview: string;
-  reviewed: string;
-  passingChord: string;
-  playbackUnavailable: string;
-  analysisNeedsAttention: string;
-  missingAudioUrl: string;
-  songCouldNotBeAnalyzed: string;
-  audioPreview: string;
-  released: string;
-  minuteSource: string;
-  fetchingFromWiki: string;
-  audioFetchFailed: string;
-  playbackBlocked: string;
-  playbackStartFailed: string;
-  blobDecodeFailed: string;
-  audioLoadFailed: string;
-  playingSelectedMoment: string;
-  playingSong: string;
-  audioReady: string;
-  audioPreviewFor: string;
-  openOriginalWikiAudio: string;
-  occurrence: string;
-  paddingNote: string;
-  noMatch: string;
-  songCatalog: string;
-  catalogInstruction: string;
-  searchLabel: string;
-  searchPlaceholder: string;
-  clearSearch: string;
-  sortSongs: string;
-  sort: string;
-  moments: string;
-  titleAZ: string;
-  filterBy: string;
-  allSongs: string;
-  filterCatalogBySeries: string;
-  filterCatalogByArtists: string;
-  filterCatalogByCreators: string;
-  allArtists: string;
-  allSeries: string;
-  song: string;
-  songs: string;
-  filteredTo: string;
-  fixtureNotice: string;
-  noSongsFound: string;
-  tryDifferentSearch: string;
-  showFullCatalog: string;
-  footerDisclaimer: string;
-  sourceMetadata: string;
-  detectorMit: string;
+const en = {
+  language: "Language",
+  english: "English",
+  japanese: "日本語",
+  siteName: "Love Live! Chord Progression Explorer",
+  appBlurb: "Have you ever wondered how many Love Live songs use the same few chord progressions? No? Just me? Ok whatever here you go anyway\n\nResults are automated chord analysis; chord names/Roman numerals may be incorrect and analysis may have missed occurrences",
+  chordProgression: "Progression",
+  allProgressions: "All progressions",
+  progressionNames: {
+    "royal-road": "Royal Road",
+    marusa: "Marusa",
+    komuro: "Komuro",
+    hopscotch: "4561 / Hopscotch",
+    canon: "Canon",
+  } as Record<string, string>,
+  /** Names of progression variants, keyed by pattern ID. */
+  variantNames: {
+    "iv-iii-vi-v-i": "Just the Two of Us (43651)",
+    "iv-iii-vi-major-v-i": "43651 (major V)",
+    "iv-iii-vi-v": "4365 (minor v)",
+    "iv-iii-vi-major-v": "4365 (major V)",
+    "iv-iii-vi-i": "Marunouchi (4361)",
+    "iv-iii-vi": "436",
+  } as Record<string, string>,
+  matchingSongsMetric: "Matching songs",
+  uniqueMomentsMetric: "Unique moments",
+  analyzedSongsMetric: "Songs analyzed",
+  catalogTotalMetric: "Catalog total",
+  catalogTotals: "Catalog totals",
+  charts: "Charts",
+  bySeries: "By series",
+  byCreator: "By composer / arranger",
+  chartMetric: "Chart metric",
+  songsMetric: "Songs",
+  perSongMetric: "Per song",
+  perSongMinimumNote: (minimumSongs: number) => `Creators with fewer than ${minimumSongs} songs are listed last, unranked.`,
+  progressionsOverTime: "Progressions over time",
+  yearlyCountNote: "By release year. Years with more releases tend to count higher.",
+  yearlyAverageNote: "By release year. Early years have few songs, so they swing more.",
+  chartSelectNote: "Click on a name to see the songs.",
+  releaseYear: "Release year",
+  showTable: "Show as table",
+  filterSongsBy: "Filter songs by",
+  artistsButton: "Artists",
+  seriesButton: "Series",
+  creatorsButton: "Composer / arranger",
+  allCreators: "All composers / arrangers",
+  creators: "composers/arrangers",
+  series: "series",
+  /** Follows a count; occurrencesMetric is the control label. */
+  occurrences: "occurrences",
+  occurrencesMetric: "Occurrences",
+  artist: "Artist",
+  artists: "artists",
+  noAudio: "No audio",
+  needsReview: "Needs review",
+  reviewed: "reviewed",
+  passingChord: "passing",
+  playbackUnavailable: "Playback is unavailable",
+  analysisNeedsAttention: "Analysis needs attention",
+  missingAudioUrl: "No wiki audio URL is available for this song.",
+  songCouldNotBeAnalyzed: "This song could not be analyzed.",
+  audioPreview: "Audio preview",
+  released: "Released",
+  minuteSource: "min source",
+  fetchingFromWiki: "Fetching audio…",
+  audioFetchFailed: "The audio request failed. You can try the original wiki URL below.",
+  playbackBlocked: "Playback was blocked by the browser. Use the audio controls to start this moment.",
+  playbackStartFailed: "This audio could not start. Try the native audio controls or the original wiki URL.",
+  blobDecodeFailed: "The blob could not be decoded. Trying the original wiki URL instead.",
+  audioLoadFailed: "The wiki audio could not be loaded. Open the original URL to try it directly.",
+  playingSelectedMoment: "Playing moment",
+  playingSong: "Playing song",
+  audioReady: "Audio ready",
+  audioPreviewFor: "Audio preview for",
+  openOriginalWikiAudio: "Open original wiki audio ↗",
+  occurrence: "occurrence",
+  paddingNote: "Playback starts 0.3s early",
+  noMatch: "The full chord timeline was analyzed, but no match was found.",
+  noMatchForProgression: "The full chord timeline was analyzed, but no match was found for this progression.",
+  songCatalog: "Song catalog",
+  backToList: "Back to the top of the song list",
+  catalogInstruction: "Click on a song to listen to occurrences",
+  searchLabel: "Search songs, artists, series, and composers/arrangers",
+  searchPlaceholder: "Title, artist, series, composer…",
+  clearSearch: "Clear search",
+  sortSongs: "Sort songs",
+  sort: "Sort",
+  moments: "Moments",
+  titleAZ: "Title A–Z",
+  filterBy: "Filter by",
+  allSongs: "All songs",
+  filterCatalogBySeries: "Filter catalog by series",
+  filterCatalogByArtists: "Filter catalog by artists",
+  filterCatalogByCreators: "Filter catalog by composers and arrangers",
+  allArtists: "All artists",
+  allSeries: "All series",
+  song: "song",
+  songs: "songs",
+  fixtureNotice: "This development preview uses sample songs and timestamps.",
+  noSongsFound: "No songs found.",
+  tryDifferentSearch: "Try a different title, artist, series, or composer/arranger name.",
+  showFullCatalog: "Show the full catalog",
+  footerDisclaimer: "Results are automated chord analysis and may be wrong. Audio hosted by the Love Live wiki; this site does not mirror recordings.",
+  sourceMetadata: "Source metadata ↗",
+  detectorMit: "Detector / MIT ↗",
+};
+
+export type UiText = typeof en;
+
+const ja: UiText = {
+  language: "言語",
+  english: "English",
+  japanese: "日本語",
+  siteName: "ラブライブ！\nコード進行\nエクスプローラー",
+  appBlurb: "ラブライブ！の楽曲から、王道進行などの定番コード進行が使われている箇所を探して聴けるサイトです。\n\nコードは自動解析によるものです。コード名やローマ数字の誤り、検出漏れがある場合があります。",
+  chordProgression: "コード進行",
+  allProgressions: "すべて",
+  progressionNames: {
+    "royal-road": "王道進行",
+    marusa: "丸サ進行",
+    komuro: "小室進行",
+    hopscotch: "4561進行",
+    canon: "カノン進行",
+  },
+  variantNames: {
+    "iv-iii-vi-v-i": "Just the Two of Us進行（43651）",
+    "iv-iii-vi-major-v-i": "43651進行（Vメジャー）",
+    "iv-iii-vi-v": "4365進行（Vマイナー）",
+    "iv-iii-vi-major-v": "4365進行（Vメジャー）",
+    "iv-iii-vi-i": "丸の内進行（4361）",
+    "iv-iii-vi": "436進行",
+  },
+  matchingSongsMetric: "該当楽曲",
+  uniqueMomentsMetric: "出現箇所",
+  analyzedSongsMetric: "解析済み楽曲",
+  catalogTotalMetric: "収録楽曲",
+  catalogTotals: "楽曲と出現箇所の集計",
+  charts: "グラフ",
+  bySeries: "シリーズ別",
+  byCreator: "作曲・編曲者別",
+  chartMetric: "表示する指標",
+  songsMetric: "曲数",
+  perSongMetric: "1曲平均",
+  perSongMinimumNote: (minimumSongs) => `${minimumSongs}曲未満の作曲・編曲者は、順位なしで末尾に表示します。`,
+  progressionsOverTime: "コード進行の年別推移",
+  yearlyCountNote: "リリース年別。楽曲数の多い年ほど、数値も大きくなる傾向があります。",
+  yearlyAverageNote: "リリース年別。初期は楽曲数が少ないため、変動が大きくなります。",
+  chartSelectNote: "名前をクリックすると、その楽曲を表示します。",
+  releaseYear: "リリース年",
+  showTable: "表で見る",
+  filterSongsBy: "楽曲の絞り込み：",
+  artistsButton: "アーティスト",
+  seriesButton: "シリーズ",
+  creatorsButton: "作曲・編曲者",
+  allCreators: "すべての作曲・編曲者",
+  creators: "作曲・編曲者",
+  series: "シリーズ",
+  occurrences: "箇所",
+  occurrencesMetric: "出現回数",
+  artist: "アーティスト",
+  artists: "アーティスト",
+  noAudio: "音源なし",
+  needsReview: "要確認",
+  reviewed: "確認済み",
+  passingChord: "経過コード",
+  playbackUnavailable: "再生できません",
+  analysisNeedsAttention: "解析エラー",
+  missingAudioUrl: "この楽曲の音源は wiki にありません。",
+  songCouldNotBeAnalyzed: "この楽曲は解析できませんでした。",
+  audioPreview: "試聴",
+  released: "リリース日",
+  minuteSource: "分の音源",
+  fetchingFromWiki: "音源を読み込み中…",
+  audioFetchFailed: "音源を取得できませんでした。下のリンクから wiki の元の音源をお試しください。",
+  playbackBlocked: "ブラウザーに再生がブロックされました。プレーヤーの再生ボタンを押してください。",
+  playbackStartFailed: "音源を再生できませんでした。プレーヤーの再生ボタンか、wiki の元の音源をお試しください。",
+  blobDecodeFailed: "音源をデコードできませんでした。wiki の元の音源で再試行しています。",
+  audioLoadFailed: "wiki の音源を読み込めませんでした。元の音源を直接開いてお試しください。",
+  playingSelectedMoment: "選択した箇所を再生中",
+  playingSong: "楽曲を再生中",
+  audioReady: "再生できます",
+  audioPreviewFor: "試聴：",
+  openOriginalWikiAudio: "wiki の元の音源を開く ↗",
+  occurrence: "箇所",
+  paddingNote: "0.3秒手前から再生します",
+  noMatch: "曲全体を解析しましたが、該当するコード進行は見つかりませんでした。",
+  noMatchForProgression: "曲全体を解析しましたが、このコード進行は見つかりませんでした。",
+  songCatalog: "楽曲一覧",
+  backToList: "楽曲一覧の先頭に戻る",
+  catalogInstruction: "楽曲をクリックすると、該当箇所を試聴できます",
+  searchLabel: "曲名、アーティスト、シリーズ、作曲・編曲者を検索",
+  searchPlaceholder: "曲名、アーティスト、シリーズ、作曲者…",
+  clearSearch: "検索をクリア",
+  sortSongs: "楽曲を並べ替え",
+  sort: "並べ替え",
+  moments: "出現回数",
+  titleAZ: "曲名順",
+  filterBy: "絞り込み",
+  allSongs: "すべての楽曲",
+  filterCatalogBySeries: "シリーズで絞り込む",
+  filterCatalogByArtists: "アーティストで絞り込む",
+  filterCatalogByCreators: "作曲・編曲者で絞り込む",
+  allArtists: "すべてのアーティスト",
+  allSeries: "すべてのシリーズ",
+  song: "曲",
+  songs: "曲",
+  fixtureNotice: "開発用プレビューでは、サンプルの楽曲と再生位置を表示しています。",
+  noSongsFound: "該当する楽曲がありません。",
+  tryDifferentSearch: "別の曲名、アーティスト名、シリーズ名、作曲・編曲者名でお試しください。",
+  showFullCatalog: "すべての楽曲を表示",
+  footerDisclaimer: "コードは自動解析のため、誤りを含む場合があります。音源は Love Live! Wiki のもので、当サイトでは保存・再配布していません。",
+  sourceMetadata: "楽曲情報の出典 ↗",
+  detectorMit: "コード検出器（MIT）↗",
+};
+
+export const translations: Record<Language, UiText> = { en, ja };
+
+export const locale = (language: Language) => (language === "ja" ? "ja-JP" : "en-US");
+
+/** A number with its unit, such as "1 song" or "12 occurrences". */
+export function countLabel(count: number, unit: "song" | "occurrence", language: Language): string {
+  const text = translations[language];
+  return count === 1 ? text[unit] : text[`${unit}s`];
 }
 
-export const translations: Record<Language, UiText> = {
-  en: {
-    language: "Language",
-    english: "English",
-    japanese: "日本語",
-    royalRoad: "Love Live! Royal Road Explorer",
-    appBlurb: "Have you ever wondered how many Love Live songs use Royal Road in them? No? Just me? Ok whatever here you go anyway\n\nResults are automated chord analysis; chord names/Roman numerals may be incorrect and analysis may have missed occurrences",
-    matchingSongsMetric: "matching songs",
-    uniqueMomentsMetric: "unique moments",
-    analyzedSongsMetric: "songs analyzed",
-    catalogTotalMetric: "catalog total",
-    withoutAudioMetric: "without audio",
-    needsReviewMetric: "needs review",
-    catalogTotals: "Catalog totals",
-    leaderboard: "Leaderboard",
-    groupStatisticsBy: "Group statistics by",
-    chartBy: "by",
-    filterSongsBy: "Filter songs by",
-    artistsButton: "Artists",
-    seriesButton: "Series",
-    creatorsButton: "Composer/Arranger",
-    allCreators: "All composers/arrangers",
-    creator: "composer/arranger",
-    creators: "composers/arrangers",
-    series: "series",
-    matchingSongs: "Matching songs",
-    occurrences: "Occurrences",
-    artist: "artist",
-    artists: "artists",
-    analyzed: "Analyzed",
-    noAudio: "No audio",
-    needsReview: "Needs review",
-    reviewed: "reviewed",
-    passingChord: "passing",
-    playbackUnavailable: "Playback is unavailable",
-    analysisNeedsAttention: "Analysis needs attention",
-    missingAudioUrl: "No wiki audio URL is available for this song.",
-    songCouldNotBeAnalyzed: "This song could not be analyzed.",
-    audioPreview: "Audio preview",
-    released: "Released",
-    minuteSource: "min source",
-    fetchingFromWiki: "Fetching audio…",
-    audioFetchFailed: "The audio request failed. You can try the original wiki URL below.",
-    playbackBlocked: "Playback was blocked by the browser. Use the audio controls to start this moment.",
-    playbackStartFailed: "This audio could not start. Try the native audio controls or the original wiki URL.",
-    blobDecodeFailed: "The blob could not be decoded. Trying the original wiki URL instead.",
-    audioLoadFailed: "The wiki audio could not be loaded. Open the original URL to try it directly.",
-    playingSelectedMoment: "Playing moment",
-    playingSong: "Playing song",
-    audioReady: "Audio ready",
-    audioPreviewFor: "Audio preview for",
-    openOriginalWikiAudio: "Open original wiki audio ↗",
-    occurrence: "occurrence",
-    paddingNote: "Playback adds 0.5s on each side",
-    noMatch: "The full chord timeline was analyzed, but no match was found.",
-    songCatalog: "Song catalog",
-    catalogInstruction: "Click on a song to listen to occurrences",
-    searchLabel: "Search songs, artists, series, and composers/arrangers",
-    searchPlaceholder: "Search in Japanese, English, phonetics, artists, series, or composers/arrangers…",
-    clearSearch: "Clear search",
-    sortSongs: "Sort songs",
-    sort: "Sort",
-    moments: "Moments",
-    titleAZ: "Title A-Z",
-    filterBy: "Filter by",
-    allSongs: "All songs",
-    filterCatalogBySeries: "Filter catalog by series",
-    filterCatalogByArtists: "Filter catalog by artists",
-    filterCatalogByCreators: "Filter catalog by composers and arrangers",
-    allArtists: "All artists",
-    allSeries: "All series",
-    song: "song",
-    songs: "songs",
-    filteredTo: "filtered to",
-    fixtureNotice: "This development preview uses sample songs and timestamps.",
-    noSongsFound: "No songs found.",
-    tryDifferentSearch: "Try a different title, artist, series, or composer/arranger name.",
-    showFullCatalog: "Show the full catalog",
-    footerDisclaimer: "Results are automated chord analysis and may be wrong. Audio hosted by the Love Live wiki; this site does not mirror recordings.",
-    sourceMetadata: "Source metadata ↗",
-    detectorMit: "Detector / MIT ↗",
-  },
-  ja: {
-    language: "言語",
-    english: "English",
-    japanese: "日本語",
-    royalRoad: "ラブライブ！王道進行\nエクスプローラー",
-    appBlurb: "ラブライブ！の楽曲から、王道進行（IV–V–iii–vi など）が現れる節を探して聴けるカタログです。\n\n結果はコードの自動解析によるものです。コード名やローマ数字が正しくない場合や、出現節を見落としている場合があります。",
-    matchingSongsMetric: "一致する楽曲",
-    uniqueMomentsMetric: "一致節",
-    analyzedSongsMetric: "解析済み楽曲",
-    catalogTotalMetric: "カタログ総数",
-    withoutAudioMetric: "音源なし",
-    needsReviewMetric: "要確認",
-    catalogTotals: "カタログ合計",
-    leaderboard: "ランキング",
-    groupStatisticsBy: "集計単位",
-    chartBy: "別",
-    filterSongsBy: "楽曲を絞り込む",
-    artistsButton: "アーティスト",
-    seriesButton: "シリーズ",
-    creatorsButton: "作曲・編曲",
-    allCreators: "すべての作曲・編曲者",
-    creator: "作曲・編曲者",
-    creators: "作曲・編曲者",
-    series: "シリーズ",
-    matchingSongs: "一致楽曲",
-    occurrences: "出現節",
-    artist: "アーティスト",
-    artists: "アーティスト",
-    analyzed: "解析済み",
-    noAudio: "音源なし",
-    needsReview: "要確認",
-    reviewed: "確認済み",
-    passingChord: "経過コード",
-    playbackUnavailable: "再生できません",
-    analysisNeedsAttention: "解析に問題があります",
-    missingAudioUrl: "この曲の wiki 音源 URL はありません。",
-    songCouldNotBeAnalyzed: "この楽曲は解析できませんでした。",
-    audioPreview: "音源プレビュー",
-    released: "リリース",
-    minuteSource: "分の音源",
-    fetchingFromWiki: "wiki から取得中…",
-    audioFetchFailed: "音源の取得に失敗しました。下の wiki 元音源 URL をお試しください。",
-    playbackBlocked: "ブラウザーによって再生がブロックされました。音源コントロールからこの節を再生してください。",
-    playbackStartFailed: "音源を再生できませんでした。音源コントロールまたは wiki 元音源 URL をお試しください。",
-    blobDecodeFailed: "取得した音源をデコードできませんでした。wiki 元音源 URL を試しています。",
-    audioLoadFailed: "wiki の音源を読み込めませんでした。元音源 URL を直接お試しください。",
-    playingSelectedMoment: "選択した節を再生中",
-    playingSong: "楽曲を再生中",
-    audioReady: "音源の準備完了",
-    audioPreviewFor: "音源プレビュー：",
-    openOriginalWikiAudio: "wiki の元音源を開く ↗",
-    occurrence: "節",
-    paddingNote: "前後 0.5 秒を含めて再生",
-    noMatch: "コードタイムライン全体を解析しましたが、一致は見つかりませんでした。",
-    songCatalog: "楽曲カタログ",
-    catalogInstruction: "楽曲をクリックして一致節を聴く",
-    searchLabel: "楽曲、アーティスト、シリーズ、作曲・編曲者を検索",
-    searchPlaceholder: "日本語、英語、読み方、アーティスト、シリーズ、作曲・編曲者で検索…",
-    clearSearch: "検索をクリア",
-    sortSongs: "楽曲を並べ替え",
-    sort: "並べ替え",
-    moments: "節数",
-    titleAZ: "タイトル順",
-    filterBy: "絞り込み",
-    allSongs: "すべての楽曲",
-    filterCatalogBySeries: "シリーズでカタログを絞り込む",
-    filterCatalogByArtists: "アーティストでカタログを絞り込む",
-    filterCatalogByCreators: "作曲・編曲者でカタログを絞り込む",
-    allArtists: "すべてのアーティスト",
-    allSeries: "すべてのシリーズ",
-    song: "曲",
-    songs: "曲",
-    filteredTo: "絞り込み：",
-    fixtureNotice: "開発用プレビューでは、サンプルの楽曲と再生位置を表示しています。",
-    noSongsFound: "楽曲が見つかりません。",
-    tryDifferentSearch: "別のタイトル、アーティスト名、シリーズ名、または作曲・編曲者名を試してください。",
-    showFullCatalog: "カタログ全体を表示",
-    footerDisclaimer: "結果は自動コード解析であり、誤りを含む場合があります。音源は Love Live wiki にホストされており、このサイトは録音をミラーリングしません。",
-    sourceMetadata: "ソースメタデータ ↗",
-    detectorMit: "検出器 / MIT ↗",
-  },
-};
+export function progressionName({ id, label }: CatalogProgression, language: Language): string {
+  return translations[language].progressionNames[id] ?? label;
+}

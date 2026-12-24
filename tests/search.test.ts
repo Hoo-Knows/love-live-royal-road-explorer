@@ -9,7 +9,9 @@ import {
   sortSongs,
   sqlLike,
 } from "../src/search";
+import { songsForProgression } from "../src/progressions";
 import type { CatalogSong } from "../src/types";
+import { fixtureCatalog } from "./app-fixtures";
 
 const song = (overrides: Partial<CatalogSong>): CatalogSong => ({
   id: "default",
@@ -19,6 +21,7 @@ const song = (overrides: Partial<CatalogSong>): CatalogSong => ({
   seriesNames: ["ラブライブ！"],
   seriesAliases: [],
   creators: [],
+  releaseDate: null,
   audioUrl: null,
   status: "analyzed",
   durationSeconds: 100,
@@ -117,7 +120,7 @@ describe("catalog search and sorting", () => {
   });
 
   it("orders series facets in the requested catalog order", () => {
-    const series = [
+    const seriesNames = [
       "幻日のヨハネ -SUNSHINE in the MIRROR-",
       "イキヅライブ！ LOVELIVE! BLUEBIRD",
       "蓮ノ空女学院スクールアイドルクラブ",
@@ -127,18 +130,16 @@ describe("catalog search and sorting", () => {
       "ラブライブ！サンシャイン!!",
       "ラブライブ！",
     ];
+    const series = seriesNames.map((name, index) => ({ id: String(index), name, alias: `Series ${index}`, color: null }));
+    const songs = [...series].reverse().map((entry, index) => song({
+      id: `series-${index}`,
+      seriesNames: [entry.name],
+      seriesAliases: [entry.alias],
+    }));
 
-    const songs = series.map((seriesName, index) => song({ id: `series-${index}`, seriesNames: [seriesName] }));
-    expect(facetOptions(songs, "series").map(({ label }) => label)).toEqual([
-      "ラブライブ！",
-      "ラブライブ！サンシャイン!!",
-      "虹ヶ咲学園スクールアイドル同好会",
-      "ラブライブ！スーパースター!!",
-      "スクールアイドルミュージカル",
-      "蓮ノ空女学院スクールアイドルクラブ",
-      "イキヅライブ！ LOVELIVE! BLUEBIRD",
-      "幻日のヨハネ -SUNSHINE in the MIRROR-",
-    ]);
+    expect(facetOptions(songs, "series", "ja", series).map(({ label }) => label)).toEqual(seriesNames);
+    expect(facetOptions(songs, "series", "en", series).map(({ label }) => label))
+      .toEqual(series.map(({ alias }) => alias));
   });
 
   it("uses LIKE wildcards between query words", () => {
@@ -170,6 +171,15 @@ describe("catalog search and sorting", () => {
     ];
     expect(sortSongs(songs, "occurrences").map(({ id }) => id)).toEqual(["a", "b", "zero"]);
     expect(sortSongs(songs, "title").map(({ id }) => id)).toEqual(["a", "b", "zero"]);
+  });
+
+  it("sorts by the selected progression's counts and keeps zero-match songs searchable", () => {
+    const canon = songsForProgression(fixtureCatalog.songs, fixtureCatalog.patterns, "canon");
+
+    expect(sortSongs(canon, "occurrences", "en").map(({ id }) => id))
+      .toEqual(["medley-fixture", "failed-fixture", "snow-fixture", "unavailable-fixture"]);
+    expect(filterSongs(canon, "snow").map(({ id, occurrenceCount }) => [id, occurrenceCount]))
+      .toEqual([["snow-fixture", 0]]);
   });
 
   it("sorts title facets in the selected catalog language", () => {

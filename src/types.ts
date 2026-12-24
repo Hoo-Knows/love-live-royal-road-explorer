@@ -3,8 +3,8 @@ export type OccurrenceProvenance = "automatic" | "manual";
 
 export interface SongTitles {
   ja?: string;
-  en?: string;
-  phonetic?: string;
+  en?: string | null;
+  phonetic?: string | null;
 }
 
 export interface CatalogCreator {
@@ -28,7 +28,8 @@ export interface CatalogOccurrence {
   chordBounds: CatalogChordBound[];
   patternIds: string[];
   romanNumeralAnalyses: string[];
-  passingChordIndex: number | null;
+  /** Sorted internal positions of passing chords, empty for exact matches. */
+  passingChordIndices: number[];
   provenance: OccurrenceProvenance;
 }
 
@@ -41,7 +42,7 @@ export interface CatalogSong {
   seriesAliases: string[];
   creators: CatalogCreator[];
   audioUrl: string | null;
-  releaseDate?: string | null;
+  releaseDate: string | null;
   status: AnalysisStatus;
   durationSeconds: number | null;
   error: string | null;
@@ -49,9 +50,25 @@ export interface CatalogSong {
   occurrences: CatalogOccurrence[];
 }
 
-export interface CatalogPattern {
+export interface CatalogSeries {
+  id: string;
+  name: string;
+  alias: string;
+  /** Official color, as #rrggbb. */
+  color: string | null;
+}
+
+export interface CatalogProgression {
   id: string;
   label: string;
+}
+
+export interface CatalogPattern {
+  id: string;
+  progressionId: string;
+  label: string;
+  /** Chords in an exact match; a passing match may have multiple extra chords. */
+  anchorCount: number;
 }
 
 export interface CatalogMetrics {
@@ -66,7 +83,9 @@ export interface CatalogMetrics {
 export interface Catalog {
   schemaVersion: string;
   isFixture: boolean;
+  progressions: CatalogProgression[];
   patterns: CatalogPattern[];
+  series: CatalogSeries[];
   metrics: CatalogMetrics;
   songs: CatalogSong[];
 }

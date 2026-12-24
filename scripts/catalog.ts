@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Catalog, CatalogMetrics, CatalogOccurrence, CatalogSong } from "../src/types.ts";
+import type { Catalog, CatalogMetrics, CatalogOccurrence, CatalogPattern, CatalogSong } from "../src/types.ts";
 
 function check(valid: unknown, message: string): asserts valid {
   if (!valid) throw new Error(`Invalid catalog: ${message}`);
@@ -21,15 +21,65 @@ function names(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(text);
 }
 
-function validateMoment(moment: CatalogOccurrence, duration: number, patterns: Set<string>) {
-  fields(moment, "id exactStartSeconds exactEndSeconds playbackStartSeconds playbackEndSeconds chordLabels chordBounds patternIds romanNumeralAnalyses passingChordIndex provenance");
-  const { chordBounds, chordLabels, patternIds, romanNumeralAnalyses, passingChordIndex } = moment;
+// Returns the pattern lookup that every occurrence is validated against.
+function validatePatterns(catalog: Catalog) {
+  check(Array.isArray(catalog.progressions) && catalog.progressions.length, "empty progressions");
+  const progressions = new Set<string>();
+  for (const progression of catalog.progressions) {
+    fields(progression, "id label");
+    // "all" is reserved for the unscoped view.
+    check(text(progression.id) && text(progression.label) && progression.id !== "all"
+      && !progressions.has(progression.id), "progression");
+    progressions.add(progression.id);
+  }
+  check(Array.isArray(catalog.patterns) && catalog.patterns.length, "empty patterns");
+  const patterns = new Map<string, CatalogPattern>();
+  for (const pattern of catalog.patterns) {
+    fields(pattern, "id progressionId label anchorCount");
+    check(text(pattern.id) && text(pattern.label) && !patterns.has(pattern.id), "pattern");
+    check(progressions.has(pattern.progressionId), "unknown progression");
+    check(Number.isInteger(pattern.anchorCount) && pattern.anchorCount >= 3, "pattern anchor count");
+    patterns.set(pattern.id, pattern);
+  }
+  const covered = new Set(catalog.patterns.map((pattern) => pattern.progressionId));
+  check(covered.size === progressions.size, "progression without a pattern");
+  return patterns;
+}
+
+// Returns the names that song credits may use.
+function validateSeries(catalog: Catalog) {
+  check(Array.isArray(catalog.series) && catalog.series.length, "empty series");
+  const ids = new Set<string>();
+  const seriesNames = new Set<string>();
+  for (const series of catalog.series) {
+    fields(series, "id name alias color");
+    check(text(series.id) && text(series.name) && text(series.alias) && !ids.has(series.id)
+      && !seriesNames.has(series.name)
+      && (series.color === null || /^#[0-9a-f]{6}$/i.test(series.color)), "series");
+    ids.add(series.id);
+    seriesNames.add(series.name);
+  }
+  return seriesNames;
+}
+
+function validateMoment(moment: CatalogOccurrence, duration: number, patterns: Map<string, CatalogPattern>) {
+  fields(moment, "id exactStartSeconds exactEndSeconds playbackStartSeconds playbackEndSeconds chordLabels chordBounds patternIds romanNumeralAnalyses passingChordIndices provenance");
+  const { chordBounds, chordLabels, patternIds, romanNumeralAnalyses, passingChordIndices } = moment;
   check(text(moment.id) && ["automatic", "manual"].includes(moment.provenance), "occurrence identity");
   check(names(patternIds) && patternIds.length && patternIds.every((id) => patterns.has(id))
     && names(romanNumeralAnalyses) && romanNumeralAnalyses.length === patternIds.length, "pattern analyses");
-  check(names(chordLabels) && Array.isArray(chordBounds) && chordLabels.length === chordBounds.length
-    && (passingChordIndex === null ? chordBounds.length === 4
-      : chordBounds.length === 5 && [1, 2, 3].includes(passingChordIndex)), "chord count");
+  check(new Set(patternIds).size === patternIds.length, "duplicate occurrence pattern");
+  const anchorCounts = new Set(patternIds.map((id) => patterns.get(id)?.anchorCount));
+  check(anchorCounts.size === 1, "mismatched pattern anchor counts");
+  const [anchorCount] = anchorCounts as Set<number>;
+  check(Array.isArray(passingChordIndices), "passing chord indices");
+  const chordCount = anchorCount + passingChordIndices.length;
+  check(names(chordLabels) && Array.isArray(chordBounds)
+    && chordLabels.length === chordCount && chordBounds.length === chordCount, "chord count");
+  // Passing chords sit strictly between the first and last anchors, in order.
+  check(passingChordIndices.every((index, position) => Number.isInteger(index)
+    && index >= 1 && index <= chordCount - 2
+    && (position === 0 || index > passingChordIndices[position - 1])), "passing chord index");
   let previousEnd = 0;
   for (const bound of chordBounds) {
     fields(bound, "startSeconds endSeconds");
@@ -56,22 +106,17 @@ function validateSong(song: CatalogSong) {
     check(text(creator.id) && text(creator.name) && names(creator.aliases), "creator");
   }
   check(song.audioUrl === null || (text(song.audioUrl) && song.audioUrl.startsWith("https://static.wikia.nocookie.net/love-live/")), "wiki audio URL");
-  check((song.releaseDate === null || text(song.releaseDate)) && (song.error === null || text(song.error)), "song metadata");
+  check((song.releaseDate === null || /^\d{4}-\d{2}-\d{2}$/.test(song.releaseDate ?? "")) && (song.error === null || text(song.error)), "song metadata");
   check(Array.isArray(song.occurrences) && song.occurrenceCount === song.occurrences.length, "occurrence count");
 }
 
 export function validateCatalog(input: unknown) {
   const catalog = input as Catalog;
-  fields(catalog, "schemaVersion isFixture patterns metrics songs");
-  check(catalog.schemaVersion === "4.2.0" && catalog.isFixture === false, "expected a production 4.2.0 catalog");
-  check(Array.isArray(catalog.patterns) && Array.isArray(catalog.songs) && catalog.songs.length, "empty catalog");
-  const patterns = new Set<string>();
-  for (const pattern of catalog.patterns) {
-    fields(pattern, "id label");
-    check(text(pattern.id) && text(pattern.label) && !patterns.has(pattern.id), "pattern");
-    patterns.add(pattern.id);
-  }
-  check(patterns.size === 2 && patterns.has("iv-v-iii-vi") && patterns.has("iv-v-iii-substitution-vi"), "public patterns");
+  fields(catalog, "schemaVersion isFixture progressions patterns series metrics songs");
+  check(catalog.schemaVersion === "6.1.0" && catalog.isFixture === false, "expected a production 6.1.0 catalog");
+  check(Array.isArray(catalog.songs) && catalog.songs.length, "empty catalog");
+  const patterns = validatePatterns(catalog);
+  const series = validateSeries(catalog);
 
   const totals: CatalogMetrics = {
     catalogSongCount: catalog.songs.length, analyzedSongCount: 0, unavailableSongCount: 0,
@@ -81,6 +126,7 @@ export function validateCatalog(input: unknown) {
   const moments = new Set<string>();
   for (const song of catalog.songs) {
     validateSong(song);
+    check(song.seriesNames.every((name) => series.has(name)), "unknown series");
     check(!songs.has(song.id), "duplicate song");
     songs.add(song.id);
     if (song.status === "analyzed") {
